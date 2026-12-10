@@ -51,28 +51,51 @@ function enrichOrder(order) {
   }
 }
 
-export function getRestaurantMenus() {
-  const restaurantIds = getRestaurantProviderIds()
+export function getRestaurantMenu(providerId) {
+  const provider = database.Prestataire.find(
+    (entry) => entry.Id_Prestataire === Number(providerId) && getRestaurantProviderIds().has(entry.Id_Prestataire),
+  )
+  if (!provider) return null
 
-  return database.Prestataire.filter((provider) => restaurantIds.has(provider.Id_Prestataire))
-    .map((provider) => {
-      const meals = database.plats.filter(
-        (meal) => meal.prestataireId === provider.Id_Prestataire && meal.disponible,
-      )
-      const categoryNames = [...new Set(meals.map((meal) => meal.categorie || 'Autres'))]
+  const meals = database.plats.filter(
+    (meal) => meal.prestataireId === provider.Id_Prestataire && meal.disponible,
+  )
+  const categoryNames = [...new Set(meals.map((meal) => meal.categorie || 'Autres'))]
 
-      return {
-        id: provider.Id_Prestataire,
-        nom: provider.Nom_Prestataire,
-        categories: categoryNames.map((categorie) => ({
-          nom: categorie,
-          plats: meals
-            .filter((meal) => (meal.categorie || 'Autres') === categorie)
-            .map((meal) => ({ ...meal, prestataire: provider.Nom_Prestataire })),
+  const categoryKey = (label) => ({
+    'Entrées': 'entree',
+    Plats: 'plat',
+    'Accompagnements': 'plat',
+    Desserts: 'dessert',
+    Boissons: 'boisson',
+  })[label] ?? 'plat'
+
+  return {
+    id: provider.Id_Prestataire,
+    nom: provider.Nom_Prestataire,
+    categories: categoryNames.map((categorie) => ({
+      nom: categorie,
+      plats: meals
+        .filter((meal) => (meal.categorie || 'Autres') === categorie)
+        .map((meal) => ({
+          ...meal,
+          name: meal.nom,
+          price: meal.prix,
+          category: categoryKey(categorie),
+          allergens: meal.allergenes ?? [],
+          diet: meal.regime ?? null,
+          origin: meal.provenance ?? '',
+          photo: meal.photo ?? '',
+          prestataire: provider.Nom_Prestataire,
         })),
-      }
-    })
-    .filter((restaurant) => restaurant.categories.length)
+    })),
+  }
+}
+
+export function getRestaurantMenus() {
+  return database.Prestataire.filter((provider) => getRestaurantProviderIds().has(provider.Id_Prestataire))
+    .map((provider) => getRestaurantMenu(provider.Id_Prestataire))
+    .filter((restaurant) => restaurant?.categories.length)
 }
 
 export function getRestaurantMeals() {

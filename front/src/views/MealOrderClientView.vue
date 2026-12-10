@@ -7,14 +7,42 @@ import {
   createMealOrder,
   getClientMealOrders,
   getMealOrderStatusLabel,
+  getRestaurantMenu,
   getRestaurantMenus,
 } from '../services/mealOrderService'
-import { clearSession, getSession } from '../services/sessionService'
+import { clearSession } from '../services/sessionService'
+import { useAuth } from '@/composables/useAuth.js'
+import MenuDisplay from '@/components/buildings/MenuDisplay.vue'
+import { useFilters } from '@/composables/useFilters.js'
 
 const router = useRouter()
-const user = getSession()
+const { session } = useAuth()
+const user = computed(() => session.value)
+const providerId = computed(() => Number(router.currentRoute.value.query.restaurant) || null)
 const restaurants = ref(getRestaurantMenus())
-const meals = computed(() => restaurants.value.flatMap((restaurant) => restaurant.categories.flatMap((category) => category.plats)))
+const selectedRestaurant = computed(() => providerId.value ? getRestaurantMenu(providerId.value) : null)
+const invalidRestaurant = computed(() => !!providerId.value && !selectedRestaurant.value)
+const { foodFiltersActive, matchingDishes } = useFilters()
+const mapMenu = computed(() => selectedRestaurant.value?.categories.flatMap((category) => category.plats).map((meal) => ({
+  id: String(meal.id),
+  name: meal.nom,
+  category: meal.category,
+  price: meal.prix,
+  description: meal.description,
+  diet: meal.diet,
+  allergens: meal.allergens,
+})) ?? [])
+const matchingMealIds = computed(() => foodFiltersActive.value ? matchingDishes({ type: 'restaurant', menu: mapMenu.value }).map((dish) => Number(dish.id)) : [])
+const showAllMenu = ref(false)
+const shownCategories = computed(() => selectedRestaurant.value?.categories.map((category) => ({
+  ...category,
+  plats: foodFiltersActive.value && !showAllMenu.value
+    ? category.plats.filter((meal) => matchingMealIds.value.includes(meal.id))
+    : category.plats,
+})).filter((category) => category.plats.length) ?? [])
+const displayedRestaurants = computed(() => invalidRestaurant.value ? [] : selectedRestaurant.value ? [{ ...selectedRestaurant.value, categories: shownCategories.value }] : restaurants.value)
+const meals = computed(() => displayedRestaurants.value.flatMap((restaurant) => restaurant.categories.flatMap((category) => category.plats)))
+const reservedMealIds = computed(() => orders.value.filter((order) => !['recuperee', 'annulee'].includes(order.statut)).map((order) => order.platId))
 const orders = ref([])
 const errorMessage = ref('')
 const refreshInterval = ref(null)
@@ -22,14 +50,20 @@ const isSubmitting = ref(null)
 const activeOrders = computed(() => orders.value.filter((order) => order.statut !== 'prete'))
 
 function refreshOrders() {
-  if (user?.id) orders.value = getClientMealOrders(user.id)
+  if (user.value?.id) orders.value = getClientMealOrders(user.value.id)
 }
 
 function reserveMeal(meal) {
   errorMessage.value = ''
+  if (user.value?.role !== 'visiteur') {
+    if (user.value) clearSession()
+    const redirectTo = router.resolve({ name: 'client-meals', query: { restaurant: String(meal.prestataireId) } }).fullPath
+    router.push({ name: 'login', query: { redirectTo } })
+    return
+  }
   isSubmitting.value = meal.id
   try {
-    createMealOrder(meal.id, user)
+    createMealOrder(meal.id, user.value)
     refreshOrders()
   } catch (error) {
     errorMessage.value = error.message
@@ -41,7 +75,7 @@ function reserveMeal(meal) {
 function cancelOrder(order) {
   errorMessage.value = ''
   try {
-    cancelMealOrder(order.id, user)
+    cancelMealOrder(order.id, user.value)
     refreshOrders()
   } catch (error) {
     errorMessage.value = error.message
@@ -53,33 +87,44 @@ function signOut() {
   router.push({ name: 'home' })
 }
 
+function onSessionChanged() {
+  if (user.value?.role === 'visiteur') refreshOrders()
+  else orders.value = []
+}
+
 onMounted(() => {
   refreshOrders()
   refreshInterval.value = window.setInterval(refreshOrders, 1000)
   window.addEventListener('storage', refreshOrders)
+  window.addEventListener('welovegreen-session-changed', onSessionChanged)
 })
 
 onUnmounted(() => {
   window.clearInterval(refreshInterval.value)
   window.removeEventListener('storage', refreshOrders)
+  window.removeEventListener('welovegreen-session-changed', onSessionChanged)
 })
 </script>
 
 <template>
   <main class="meals-page">
-    <PublicNavbar :active-page="'Mon programme'" />
-    <header class="meals-header">
+    <PublicNavbar :active-page="'Restauration'" />
+    <header class="meals-header" :class="{ 'restaurant-header': selectedRestaurant }">
       <div>
-        <p class="eyebrow">ESPACE CLIENT · RESTAURATION</p>
-        <h1>La file<br />des saveurs<span>.</span></h1>
-        <p class="intro">Réservez votre plat et suivez sa préparation en temps réel sur cet appareil.</p>
+        <p class="eyebrow">RESTAURATION · MENU PUBLIC</p>
+        <h1 v-if="selectedRestaurant">{{ selectedRestaurant.nom }}<span>.</span></h1>
+        <h1 v-else-if="invalidRestaurant">Menu introuvable<span>.</span></h1>
+        <h1 v-else>Nos restaurants<span>.</span></h1>
+        <p class="intro">{{ invalidRestaurant ? 'Ce restaurant est introuvable ou ne possède pas de menu public.' : selectedRestaurant ? 'Découvrez les plats, leurs prix et les informations alimentaires. La réservation est disponible avec un compte client.' : 'Parcourez les restaurants du festival, consultez leurs menus et réservez avec un compte client.' }}</p>
       </div>
-      <button class="logout-button" type="button" @click="signOut">Déconnexion ↗</button>
+      <button v-if="user?.role === 'visiteur' && !selectedRestaurant" class="logout-button" type="button" @click="signOut">Déconnexion ↗</button>
+      <RouterLink v-if="selectedRestaurant || invalidRestaurant" class="back-link" :to="{ name: 'client-meals' }">Tous les restaurants</RouterLink>
+      <RouterLink v-else-if="user?.role === 'visiteur'" class="back-link" :to="{ name: 'client-dashboard' }">Mon espace client</RouterLink>
     </header>
 
     <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
 
-    <section class="queue-section" aria-labelledby="queue-title" aria-live="polite">
+    <section v-if="user?.role === 'visiteur' && !selectedRestaurant" class="queue-section" aria-labelledby="queue-title" aria-live="polite">
       <div class="section-heading">
         <div>
           <p class="eyebrow">SUIVI DE COMMANDE</p>
@@ -117,48 +162,51 @@ onUnmounted(() => {
       <div class="section-heading">
         <div>
           <p class="eyebrow">AU MENU</p>
-          <h2 id="menu-title">Les plats</h2>
+          <h2 id="menu-title">{{ selectedRestaurant ? 'La carte' : 'Nos restaurants' }}</h2>
         </div>
-        <span class="queue-count">{{ meals.length }} disponibles</span>
+        <span class="queue-count">{{ meals.length }} plats disponibles</span>
       </div>
+      <p v-if="selectedRestaurant" class="allergen-disclaimer">Allergènes déclarés à titre indicatif d’après les informations disponibles. Des traces ou contaminations croisées sont possibles : en cas d’allergie, vérifiez auprès du restaurant avant de commander.</p>
 
-      <section v-for="(restaurant, restaurantIndex) in restaurants" :key="restaurant.id" class="restaurant-menu">
-        <header class="restaurant-heading">
+      <p v-if="invalidRestaurant" class="queue-empty">
+        Menu introuvable. <RouterLink :to="{ name: 'client-meals' }">Voir tous les restaurants</RouterLink>
+      </p>
+      <nav v-else-if="!selectedRestaurant" class="restaurant-directory" aria-label="Choisir un restaurant">
+        <RouterLink v-for="restaurant in restaurants" :key="restaurant.id" class="restaurant-link" :to="{ name: 'client-meals', query: { restaurant: restaurant.id } }">
+          <span class="meal-provider">MENU DU RESTAURANT</span>
+          <strong>{{ restaurant.nom }}</strong>
+          <span>{{ restaurant.categories.reduce((count, category) => count + category.plats.length, 0) }} plats · Voir la carte ↗</span>
+        </RouterLink>
+      </nav>
+
+      <p v-if="selectedRestaurant && foodFiltersActive" class="filter-notice">
+        {{ showAllMenu ? 'Tous les plats du restaurant sont affichés.' : 'Les plats qui correspondent aux filtres de la carte sont affichés.' }}
+        <button type="button" @click="showAllMenu = !showAllMenu">{{ showAllMenu ? 'Afficher uniquement les plats compatibles' : 'Afficher tout le menu' }}</button>
+      </p>
+      <p v-if="selectedRestaurant && foodFiltersActive && matchingMealIds.length === 0" class="queue-empty">Aucun plat de ce restaurant ne correspond aux filtres alimentaires de la carte.</p>
+
+      <section v-if="!invalidRestaurant" v-for="restaurant in displayedRestaurants" :key="restaurant.id" class="restaurant-menu">
+        <header v-if="!selectedRestaurant" class="restaurant-heading">
           <p class="meal-provider">MENU DU RESTAURANT</p>
-          <h3>{{ restaurant.nom }}<span> — les plats de {{ restaurant.nom }}</span></h3>
+          <h3>{{ restaurant.nom }}</h3>
+          <RouterLink class="restaurant-menu-link" :to="{ name: 'client-meals', query: { restaurant: restaurant.id } }">Voir le menu et réserver ↗</RouterLink>
         </header>
 
-        <section v-for="(category, categoryIndex) in restaurant.categories" :key="category.nom" class="menu-category">
-          <h4>{{ category.nom }}</h4>
-          <div class="meal-grid">
-            <article v-for="meal in category.plats" :key="meal.id" class="meal-card">
-              <div class="meal-art" :class="`meal-art-${((meal.id - 1) % 3) + 1}`">
-                <span>{{ String(meal.id).padStart(2, '0') }}</span>
-                <span class="meal-price">{{ meal.prix.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) }}</span>
-              </div>
-              <div class="meal-content">
-                <p class="meal-provider">{{ restaurant.nom }} · {{ category.nom }}</p>
-                <h3>{{ meal.nom }}</h3>
-                <p class="meal-description">{{ meal.description }}</p>
-                <button
-                  class="reserve-button"
-                  type="button"
-                  :disabled="isSubmitting === meal.id || orders.some((order) => order.platId === meal.id)"
-                  @click="reserveMeal(meal)"
-                >
-                  <template v-if="orders.some((order) => order.platId === meal.id)">Déjà dans votre file</template>
-                  <template v-else>{{ isSubmitting === meal.id ? 'Réservation…' : 'Réserver ce plat' }}</template>
-                  <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </article>
-          </div>
-        </section>
+        <MenuDisplay
+          :menu="restaurant.categories.flatMap((category) => category.plats)"
+          cards
+          :reserveable="true"
+          :match-ids="selectedRestaurant ? matchingMealIds : []"
+          :reserved-ids="reservedMealIds"
+          :reserve-label="user?.role === 'visiteur' ? 'Réserver ce plat' : 'Connexion client requise pour réserver'"
+          :is-submitting="isSubmitting"
+          @reserve="reserveMeal"
+        />
       </section>
-      <p v-if="!meals.length" class="queue-empty">Aucun plat n’est disponible pour le moment.</p>
+      <p v-if="!meals.length && !invalidRestaurant" class="queue-empty">Aucun plat n’est disponible pour le moment.</p>
     </section>
 
-    <p class="prototype-note">Démonstration locale : client et restaurateur doivent utiliser le même navigateur.</p>
+    <p class="prototype-note">Menus publics · Réservation réservée aux comptes client.</p>
   </main>
 </template>
 
@@ -216,15 +264,23 @@ h1 span {
   line-height: 1.7;
 }
 
-.logout-button {
+.logout-button,
+.back-link,
+.restaurant-menu-link {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid #555;
   padding: 12px 16px;
   color: #fff;
   background: transparent;
   cursor: pointer;
   font-size: 11px;
-  white-space: nowrap;
+  text-decoration: none;
 }
+
+.logout-button { white-space: nowrap; }
+.back-link { white-space: nowrap; }
+.restaurant-menu-link { margin-top: 12px; border-color: #c0fe04; color: #c0fe04; }
 
 .section-heading {
   display: flex;
@@ -338,6 +394,31 @@ h1 span {
   margin-top: 28px;
   border-top: 1px solid #333;
 }
+
+.restaurant-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.restaurant-link {
+  display: grid;
+  gap: 10px;
+  min-height: 135px;
+  padding: 20px;
+  border: 1px solid #333;
+  color: #fff;
+  background: #101010;
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.restaurant-link:hover { border-color: #c0fe04; background: #171a0c; }
+.restaurant-link strong { font-family: 'Marathon Shapiro', Impact, sans-serif; font-size: 22px; text-transform: uppercase; }
+.restaurant-link > span:last-child { color: #c0fe04; font-size: 11px; }
+.filter-notice { margin: 0 0 20px; padding: 14px; border: 1px solid #60e2c2; color: #ddd; font-size: 13px; }
+.allergen-disclaimer { margin: 0 0 20px; padding: 12px 14px; border-left: 3px solid #ffbd59; background: #17130c; color: #c7b99f; font-size: 12px; line-height: 1.55; }
+.filter-notice button { display: block; margin-top: 8px; padding: 0; border: 0; color: #60e2c2; background: none; cursor: pointer; text-decoration: underline; font: inherit; }
 
 .restaurant-menu {
   margin-top: 28px;

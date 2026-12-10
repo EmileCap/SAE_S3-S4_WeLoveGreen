@@ -169,11 +169,10 @@ export const router = createRouter({
       },
     },
     {
-      path: '/client/commandes',
+      path: '/restauration',
+      alias: '/client/commandes',
       name: 'client-meals',
       component: MealOrderClientView,
-      beforeEnter: () =>
-        getSession()?.role === 'visiteur' ? true : { name: 'login', query: { redirect: 'commandes' } },
     },
     {
       path: '/prestataire/commandes',

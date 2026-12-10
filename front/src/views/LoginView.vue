@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PublicNavbar from '../components/PublicNavbar.vue'
 import { authenticate } from '../services/loginService'
-import { homeRouteFor, saveSession } from '../services/sessionService'
+import { clearSession, homeRouteFor, saveSession } from '../services/sessionService'
 
 const router = useRouter()
 const login = ref('')
@@ -32,9 +32,14 @@ function signIn() {
 
   isSubmitting.value = false
 
-  // La page demandée avant la connexion (adresse interne) ; le routeur vérifie ensuite que le rôle y a droit
+  // Une réservation depuis la consultation publique ne doit reprendre que pour un compte client.
   const redirectTo = router.currentRoute.value.query.redirectTo
   if (typeof redirectTo === 'string' && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
+    if (/^\/(?:restauration|client\/commandes)(?:\?|$)/.test(redirectTo) && user.role !== 'visiteur') {
+      errorMessage.value = 'La réservation est réservée aux comptes client. Connectez-vous avec un compte client.'
+      clearSession()
+      return
+    }
     router.push(redirectTo)
     return
   }

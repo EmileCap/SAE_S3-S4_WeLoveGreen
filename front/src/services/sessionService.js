@@ -63,7 +63,12 @@ export function subscribeToSession(callback) {
   const handleStorage = (event) => {
     if (event.key === SESSION_KEY || event.key === null) callback()
   }
+  const handleSessionChanged = () => callback()
 
   window.addEventListener('storage', handleStorage)
-  return () => window.removeEventListener('storage', handleStorage)
+  window.addEventListener('welovegreen-session-changed', handleSessionChanged)
+  return () => {
+    window.removeEventListener('storage', handleStorage)
+    window.removeEventListener('welovegreen-session-changed', handleSessionChanged)
+  }
 }

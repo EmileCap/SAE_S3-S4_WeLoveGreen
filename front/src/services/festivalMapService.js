@@ -70,7 +70,9 @@ export async function fetchBuildings() {
     // Les prestataires rattachés à un bâtiment de départ viennent des données de référence, pas du navigateur.
     // Les bâtiments fixes de l'organisation (ni modifiables ni déplaçables) sont repris tels quels des données de départ :
     // un changement d'horaires y est pris en compte même si le navigateur avait déjà enregistré l'ancien.
-    if (index >= 0) demoBuildings[index] = demoBuildings[index].organisation ? demoBuildings[index] : { ...saved, ownerIds: demoBuildings[index].ownerIds }
+    if (index >= 0) demoBuildings[index] = demoBuildings[index].organisation
+      ? demoBuildings[index]
+      : { ...saved, menu: demoBuildings[index].menu ?? saved.menu, ownerIds: demoBuildings[index].ownerIds }
     else demoBuildings.push(saved)
   }
   return demoBuildings

@@ -1,4 +1,6 @@
 import { computed, ref } from 'vue'
+import { getSession, subscribeToSession } from '@/services/sessionService.js'
+import { openingHour } from '@/data/festival.js'
 import { buildingTypes } from '@/data/buildingTypes.js'
 import { isOpenAt } from '@/utils/hours.js'
 import { normalize } from '@/utils/text.js'
@@ -10,8 +12,7 @@ import { useTimeOfDay } from './useTimeOfDay.js'
 // - recherche : le nom ou le type contient le texte (sans tenir compte des accents ni des majuscules)
 // - types     : aucun type coché = tous
 // - ouverts   : seulement les bâtiments ouverts à l'heure choisie sur la carte (à l'ouverture du festival, 19h ou 22h)
-// - régime et allergènes : ils n'apparaissent (et ne comptent) que lorsqu'on s'intéresse aux restaurants
-//   (le type Restaurant est coché, ou la recherche en trouve un). Un restaurant passe s'il a AU MOINS UN plat
+// - régime et allergènes : ces critères ne s'appliquent qu'aux restaurants. Un restaurant passe s'il a AU MOINS UN plat
 //   qui respecte tous les critères à la fois : le régime choisi ET aucun des allergènes évités.
 //   Les bâtiments sans menu ne sont pas concernés par ces deux critères.
 
@@ -24,6 +25,17 @@ const openAtHour = ref(false)
 const diet = ref(null) // null | une clé de diets
 const avoided = ref([]) // les clés d'allergènes à éviter
 
+// Les paramètres de la carte sont éphémères : un compte différent (y compris visiteur) repart de zéro.
+let activeAccountId = getSession()?.id ?? null
+function resetForAccountChange() {
+    const accountId = getSession()?.id ?? null
+    if (accountId === activeAccountId) return
+    activeAccountId = accountId
+    resetFilters()
+    hour.value = openingHour
+}
+subscribeToSession(resetForAccountChange)
+
 const hasMenu = (b) => !!buildingTypes[b.type]?.hasMenu
 const query = computed(() => normalize(search.value.trim()))
 
@@ -31,10 +43,7 @@ const textMatches = (b) => !query.value || normalize(`${b.name} ${buildingTypes[
 const typeMatches = (b) => activeTypes.value.length === 0 || activeTypes.value.includes(b.type)
 
 // Les filtres « régime » et « allergènes » sont-ils proposés ?
-const foodFiltersShown = computed(
-    () => activeTypes.value.some((type) => buildingTypes[type]?.hasMenu)
-        || (query.value !== '' && visibleBuildings.value.some((b) => hasMenu(b) && textMatches(b) && typeMatches(b))),
-)
+const foodFiltersShown = computed(() => visibleBuildings.value.some(hasMenu))
 const foodFiltersActive = computed(() => foodFiltersShown.value && (!!diet.value || avoided.value.length > 0))
 
 // Ce plat respecte-t-il le régime choisi et ne contient-il aucun allergène évité ? (un plat vegan est aussi végétarien)

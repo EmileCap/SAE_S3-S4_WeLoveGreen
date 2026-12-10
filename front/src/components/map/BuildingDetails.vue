@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { buildingTypes } from '@/data/buildingTypes.js'
 import { extraFields } from '@/data/buildingFields.js'
 import { isOwnedBy, ownersLabel, ownersTitle } from '@/data/prestataires.js'
@@ -7,7 +7,6 @@ import { useAuth } from '@/composables/useAuth.js'
 import { useFilters } from '@/composables/useFilters.js'
 import { usePlacement } from '@/composables/usePlacement.js'
 import { emplacementOfBuilding } from '@/services/festivalMapService.js'
-import MenuDisplay from '@/components/buildings/MenuDisplay.vue'
 
 // Les infos d'un bâtiment, dépliées sous son nom dans la barre de filtres (FilterSidebar) quand on le choisit
 // dans la liste ou qu'on clique dessus sur la carte. C'est le seul endroit où elles s'affichent : plus de fenêtre au centre.
@@ -21,7 +20,8 @@ const { canMove, startPlacing } = usePlacement()
 const { foodFiltersActive, matchingDishes } = useFilters()
 
 const typeInfo = computed(() => buildingTypes[props.building.type])
-const showMenu = ref(false) // « Voir le menu » déplie le menu du restaurant sous les boutons
+const restaurantId = computed(() => typeInfo.value?.hasMenu ? props.building.ownerIds?.map((id) => Number(id.replace('presta-', ''))).find(Number.isFinite) ?? null : null)
+const menuLink = computed(() => restaurantId.value ? { name: 'client-meals', query: { restaurant: String(restaurantId.value) } } : null)
 
 // « Voir le programme » : la page Programme de l'application, filtrée sur le lieu de la scène (son emplacement dans db.json).
 // Une scène sans emplacement (demande d'un prestataire pas encore rattachée au programme) n'a pas ce bouton.
@@ -54,7 +54,7 @@ const matchNote = computed(() => {
   return `Plats qui correspondent à vos filtres : ${matches.value.map((d) => d.name).join(', ')}.`
 })
 
-const hasActions = computed(() => typeInfo.value?.hasMenu || programmeLink.value || canEdit.value || canMove(props.building))
+const hasActions = computed(() => menuLink.value || programmeLink.value || canEdit.value || canMove(props.building))
 </script>
 
 <template>
@@ -72,17 +72,14 @@ const hasActions = computed(() => typeInfo.value?.hasMenu || programmeLink.value
 
     <!-- Les boutons sont centrés -->
     <div v-if="hasActions" class="actions">
-      <button v-if="typeInfo?.hasMenu" class="btn btn-success btn-sm" :aria-expanded="showMenu" @click="showMenu = !showMenu">
-        {{ showMenu ? 'Masquer le menu' : 'Voir le menu' }}
-      </button>
+      <RouterLink v-if="menuLink" class="btn btn-success btn-sm" :to="menuLink">
+        Voir le menu et réserver
+      </RouterLink>
       <RouterLink v-if="programmeLink" class="btn btn-primary btn-sm" :to="programmeLink">Voir le programme</RouterLink>
       <RouterLink v-if="canEdit" class="btn btn-sm" :to="{ name: 'modifier-batiment', params: { id: building.id } }">Modifier</RouterLink>
       <button v-if="canMove(building)" class="btn btn-sm" @click="startPlacing(building.id)">Déplacer</button>
     </div>
 
-    <div v-if="showMenu" class="menu">
-      <MenuDisplay hide-title :menu="building.menu ?? []" :match-ids="matches.map((d) => d.id)" />
-    </div>
   </section>
 </template>
 

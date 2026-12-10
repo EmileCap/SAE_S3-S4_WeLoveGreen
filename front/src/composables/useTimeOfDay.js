@@ -1,8 +1,19 @@
 import { computed, ref } from 'vue'
 import { openingHour } from '@/data/festival.js'
+import { getSession, subscribeToSession } from '@/services/sessionService.js'
 
-// Heure affichée : l'ouverture du festival (11h), 19h ou 22h (les trois boutons de TimeButtons.vue)
+// Heure affichée : l'ouverture du festival (11h), 19h ou 22h (les trois boutons de TimeButtons.vue).
+// Elle est partagée sur la carte, mais revient à l'heure d'ouverture à chaque changement de compte.
 const hour = ref(openingHour)
+let activeAccountId = getSession()?.id ?? null
+
+subscribeToSession(() => {
+    const accountId = getSession()?.id ?? null
+    if (accountId !== activeAccountId) {
+        activeAccountId = accountId
+        hour.value = openingHour
+    }
+})
 
 // Ciel et lumières de chaque heure.
 // background = ciel | ambient = lumière douce partout | sun = soleil (ou lune la nuit)

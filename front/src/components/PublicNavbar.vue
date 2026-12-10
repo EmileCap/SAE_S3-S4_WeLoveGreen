@@ -50,6 +50,9 @@ function openMyProgramme() {
       >
         Carte du festival
       </RouterLink>
+      <RouterLink class="nav-link" :class="{ active: props.activePage === 'Restauration' }" :to="{ name: 'client-meals' }">
+        Restaurants
+      </RouterLink>
       <RouterLink
         class="nav-link"
         :class="{ active: props.activePage === 'Acheter un pass' }"

@@ -34,8 +34,8 @@ const menuForProvider = (providerId) => getProviderDishes(providerId)
         category: MENU_CATEGORY_BY_LABEL[dish.categorie] ?? 'plat',
         price: dish.prix,
         description: dish.description ?? '',
-        diet: null,
-        allergens: [],
+        diet: dish.regime ?? null,
+        allergens: dish.allergenes ?? [],
         origin: '',
         photo: '',
     }))
