@@ -1,10 +1,11 @@
 <script setup>
+import { openingHour } from '@/data/festival.js'
 import { useTimeOfDay } from '@/composables/useTimeOfDay.js'
 
 const { hour } = useTimeOfDay()
 
 const presets = [
-  { hour: 10, label: '10h' },
+  { hour: openingHour, label: `${openingHour}h` }, // l'ouverture du festival
   { hour: 19, label: '19h' },
   { hour: 22, label: '22h' },
 ]
@@ -39,10 +40,11 @@ function setHour(h) {
   display: flex;
   gap: 8px;
   padding: 8px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-  font-family: system-ui, sans-serif;
+  background: var(--fw-overlay, rgba(255, 255, 255, 0.95));
+  border: 1px solid var(--fw-border, #333);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--fw-font, system-ui, sans-serif);
 }
 
 .btn

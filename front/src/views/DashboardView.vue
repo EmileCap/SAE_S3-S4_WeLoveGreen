@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AccountNavbar from '../components/layout/AccountNavbar.vue'
-import { isRestaurantProvider } from '../services/mealOrderService'
+import { useStaffNavItems } from '../composables/useStaffNavItems.js'
 import { clearSession, getSession } from '../services/sessionService'
 
 const router = useRouter()
@@ -10,7 +10,7 @@ const user = getSession()
 
 if (!user) router.replace({ name: 'login' })
 
-const hasRestaurantActivity = computed(() => isRestaurantProvider(user))
+const staffNavItems = useStaffNavItems()
 const roleLabel = computed(() => {
   if (user?.role === 'organisateur') return 'Admin'
   if (user?.role === 'visiteur') return 'Client'
@@ -26,22 +26,8 @@ const navItems = computed(() => {
     ]
   }
 
-  if (user?.role === 'prestataire') {
-    return [
-      ...(hasRestaurantActivity.value ? [{ label: 'Commandes', to: { name: 'provider-meals' } }] : []),
-      { label: 'Ma programmation' },
-      { label: 'Carte du festival', to: { name: 'carte' } },
-      { label: 'Statistiques' },
-    ]
-  }
-
-  if (user?.role === 'organisateur') {
-    return [
-      { label: 'Programmation' },
-      { label: 'Carte du festival', to: { name: 'carte' } },
-      { label: 'Statistiques' },
-    ]
-  }
+  // Prestataire et organisateur : les entrées de la navbar principale, les mêmes que sur la carte
+  if (user?.role === 'prestataire' || user?.role === 'organisateur') return staffNavItems.value
 
   return []
 })

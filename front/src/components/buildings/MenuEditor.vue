@@ -66,20 +66,20 @@ const removeDish = (id) => { dishes.value = dishes.value.filter((d) => d.id !== 
 </template>
 
 <style scoped>
-.empty { margin: 0 0 10px; color: #666; font-size: 13px; }
+.empty { margin: 0 0 10px; color: var(--fw-muted, #666); font-size: 13px; }
 .dishes { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
-.dish { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; }
+.dish { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--fw-border, #ddd); border-radius: 0; background: var(--fw-surface-2, #fafafa); }
 .row { display: flex; gap: 12px; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #444; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fw-text-soft, #444); }
 .grow { flex: 1; }
 .price { width: 110px; }
-input, select { padding: 8px; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
-fieldset { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; }
-legend { padding: 0 4px; font-size: 13px; color: #444; }
+input, select { padding: 8px; border: 1px solid var(--fw-border-strong, #bbb); border-radius: 0; font: inherit; }
+fieldset { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 12px; border: 1px solid var(--fw-border, #ddd); border-radius: 0; }
+legend { padding: 0 4px; font-size: 13px; color: var(--fw-text-soft, #444); }
 .check { flex-direction: row; align-items: center; gap: 6px; }
 .check input { padding: 0; }
 .photo { display: flex; flex-direction: column; gap: 4px; }
-.photo-title { font-size: 13px; color: #444; }
+.photo-title { font-size: 13px; color: var(--fw-text-soft, #444); }
 .remove { align-self: center; }
 .add { display: block; margin: 0 auto; }
 </style>

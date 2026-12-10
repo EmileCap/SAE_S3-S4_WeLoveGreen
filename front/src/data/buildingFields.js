@@ -18,6 +18,5 @@ export function pointsOf(typeKey) {
         { key: 'sells', label: type.proposeLabel },
         ...(type.fields ?? []).map((key) => ({ key, label: extraFields[key].label })),
         ...(type.hasMenu ? [{ key: 'menu', label: 'Menu' }] : []),
-        ...(type.hasProgramme ? [{ key: 'programme', label: 'Programme' }] : []),
     ]
 }

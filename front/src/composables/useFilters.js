@@ -9,7 +9,7 @@ import { useTimeOfDay } from './useTimeOfDay.js'
 //
 // - recherche : le nom ou le type contient le texte (sans tenir compte des accents ni des majuscules)
 // - types     : aucun type coché = tous
-// - ouverts   : seulement les bâtiments ouverts à l'heure choisie sur la carte (10h, 19h ou 22h)
+// - ouverts   : seulement les bâtiments ouverts à l'heure choisie sur la carte (à l'ouverture du festival, 19h ou 22h)
 // - régime et allergènes : ils n'apparaissent (et ne comptent) que lorsqu'on s'intéresse aux restaurants
 //   (le type Restaurant est coché, ou la recherche en trouve un). Un restaurant passe s'il a AU MOINS UN plat
 //   qui respecte tous les critères à la fois : le régime choisi ET aucun des allergènes évités.

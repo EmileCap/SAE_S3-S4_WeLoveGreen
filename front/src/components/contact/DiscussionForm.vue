@@ -64,11 +64,11 @@ function submit() {
 <style scoped>
 .form { display: flex; flex-direction: column; gap: 10px; }
 h2 { margin: 0; font-size: 18px; }
-.hint { margin: 0; font-size: 13px; color: #666; }
+.hint { margin: 0; font-size: 13px; color: var(--fw-muted, #666); }
 .row { display: flex; gap: 12px; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #444; flex: 1; }
-input, select, textarea { padding: 8px; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fw-text-soft, #444); flex: 1; }
+input, select, textarea { padding: 8px; border: 1px solid var(--fw-border-strong, #bbb); border-radius: 0; font: inherit; }
 textarea { resize: vertical; }
-.error { margin: 0; color: #b00020; font-size: 13px; text-align: center; }
+.error { margin: 0; color: var(--fw-danger, #b00020); font-size: 13px; text-align: center; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 </style>

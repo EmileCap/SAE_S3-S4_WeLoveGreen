@@ -12,8 +12,8 @@ const props = defineProps({
 const emit = defineEmits(['select'])
 const router = useRouter()
 const logoDestination = computed(() => {
-  if (props.roleLabel === 'Prestataire') return { name: 'dashboard', query: { section: 'Ma programmation' } }
-  if (props.roleLabel === 'Admin') return { name: 'dashboard', query: { section: 'Programmation' } }
+  if (props.roleLabel === 'Prestataire') return { name: 'ma-programmation' }
+  if (props.roleLabel === 'Admin') return { name: 'administration' }
   return { name: 'home' }
 })
 
@@ -48,6 +48,7 @@ function signOut() {
         @click="navigate(item)"
       >
         {{ item.label }}
+        <span v-if="item.badge > 0" class="badge" :aria-label="item.badgeLabel">{{ item.badge }}</span>
       </button>
     </nav>
 
@@ -56,11 +57,14 @@ function signOut() {
 </template>
 
 <style scoped>
+/* Même navbar que celle du site (PublicNavbar.vue) : mêmes proportions, mêmes liens, même bouton ; seule la couleur d'accent
+   change selon le rôle (vert pour l'organisateur, turquoise pour le prestataire). */
 .navbar {
   display: flex;
   min-height: 84px;
   align-items: center;
-  gap: clamp(20px, 4vw, 64px);
+  justify-content: space-between;
+  gap: 24px;
   border-bottom: 1px solid #333;
 }
 
@@ -72,7 +76,6 @@ function signOut() {
   color: #fff;
   font-family: 'PP Fraktion Mono', 'Courier New', monospace;
   font-size: 12px;
-  font-weight: 500;
   letter-spacing: 0.06em;
   text-decoration: none;
 }
@@ -94,26 +97,30 @@ function signOut() {
 
 .navigation {
   display: flex;
-  flex: 1;
-  align-items: stretch;
+  align-items: center;
   align-self: stretch;
-  gap: clamp(16px, 3vw, 42px);
+  gap: clamp(12px, 2vw, 28px);
 }
 
 .nav-link {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 0;
   padding: 0;
   color: #aaa;
   background: transparent;
   cursor: pointer;
+  font-family: inherit;
   font-size: 12px;
+  text-decoration: none;
   white-space: nowrap;
 }
 
 .nav-link:hover,
 .nav-link.active {
-  color: #fff;
+  color: var(--accent, #c0fe04);
 }
 
 .nav-link.active::after {
@@ -126,38 +133,52 @@ function signOut() {
   content: '';
 }
 
+/* Pastille (demandes à traiter, messages non lus, corrections demandées) : aux couleurs de la charte */
+.badge {
+  min-width: 18px;
+  padding: 0 5px;
+  color: #000;
+  background: var(--accent, #c0fe04);
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
 .logout-button {
-  display: flex;
+  display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 12px;
-  border: 1px solid #555;
+  gap: 8px;
+  border: 1px solid var(--accent, #c0fe04);
   padding: 11px 13px;
-  color: #fff;
+  color: var(--accent, #c0fe04);
   background: transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 10px;
   white-space: nowrap;
 }
 
-.logout-button span {
-  color: var(--accent, #c0fe04);
+.logout-button:hover {
+  color: #000;
+  background: var(--accent, #c0fe04);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .navbar {
-    min-height: 72px;
     flex-wrap: wrap;
-    gap: 0 24px;
-    padding: 15px 0;
+    gap: 0 20px;
+    padding: 16px 0 0;
   }
 
   .navigation {
     order: 3;
-    flex-basis: 100%;
+    flex: 1 0 100%;
     min-height: 48px;
+    gap: clamp(18px, 5vw, 36px);
     overflow-x: auto;
-    gap: 24px;
   }
 
   .logout-button {
@@ -165,7 +186,7 @@ function signOut() {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 520px) {
   .wordmark {
     gap: 7px;
     font-size: 10px;
@@ -177,9 +198,8 @@ function signOut() {
   }
 
   .logout-button {
-    gap: 6px;
-    padding: 9px;
-    font-size: 10px;
+    padding: 9px 8px;
+    font-size: 8px;
   }
 
   .nav-link {

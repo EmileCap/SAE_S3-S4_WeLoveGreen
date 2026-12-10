@@ -1,50 +1,21 @@
 import { computed, ref } from 'vue'
-import { buildingsData } from '@/data/buildings.js'
+import { fetchBuildings, saveBuildings } from '@/services/festivalMapService.js'
 import { buildingTypes } from '@/data/buildingTypes.js'
 import { extraFields, pointsOf } from '@/data/buildingFields.js'
 import { copyMenu, dishProblem } from '@/data/menu.js'
-import { copyProgramme, slotProblem } from '@/data/programme.js'
 import { GROUND_SIZE } from '@/data/map.js'
 import { hoursProblem } from '@/data/festival.js'
+import { isOwnedBy } from '@/data/prestataires.js'
 import { normalize } from '@/utils/text.js'
 import { useAuth } from './useAuth.js'
 
 // État partagé (hors de la fonction)
-const BUILDINGS_STORAGE_KEY = 'welovegreen-festival-buildings'
 const buildings = ref([])
 const loading = ref(false)
 const error = ref(null)
 
-function persistBuildings() {
-    if (typeof localStorage === 'undefined') return
-    try {
-        localStorage.setItem(BUILDINGS_STORAGE_KEY, JSON.stringify(buildings.value))
-    } catch {
-        // Le stockage local peut être indisponible, sans empêcher le fonctionnement en mémoire.
-    }
-}
-
-// SEUL endroit à changer quand l'API sera prête : le remplacer par un fetch('/api/buildings')
-// qui renvoie le tableau de bâtiments en JSON.
-async function fetchBuildings() {
-    await new Promise((resolve) => setTimeout(resolve, 100)) // simule le réseau
-    const demoBuildings = structuredClone(buildingsData)
-    if (typeof localStorage === 'undefined') return demoBuildings
-    try {
-        const storedBuildings = JSON.parse(localStorage.getItem(BUILDINGS_STORAGE_KEY) ?? 'null')
-        if (!Array.isArray(storedBuildings)) return demoBuildings
-
-        for (const saved of storedBuildings) {
-            const index = demoBuildings.findIndex((building) => building.id === saved.id)
-            if (index >= 0) demoBuildings[index] = saved
-            else demoBuildings.push(saved)
-        }
-        return demoBuildings
-    } catch {
-        // Une entrée locale invalide est ignorée, les données de démonstration sont utilisées.
-    }
-    return demoBuildings // copie profonde : modifier un bâtiment ne touche pas au fichier de données
-}
+// Lecture et écriture des bâtiments : services/festivalMapService.js (SEUL endroit à changer quand l'API sera prête)
+const persistBuildings = () => saveBuildings(buildings.value)
 
 async function loadBuildings() {
     loading.value = true
@@ -67,7 +38,7 @@ const visibleBuildings = computed(() =>
 // Les bâtiments du prestataire connecté (liste vide si ce n'est pas un prestataire)
 const { userId, currentRole } = useAuth()
 const myBuildings = computed(() =>
-    userId.value ? buildings.value.filter((b) => b.ownerId === userId.value) : [],
+    userId.value ? buildings.value.filter((b) => isOwnedBy(b, userId.value)) : [],
 )
 
 // Compteurs des demandes de programmation (réserver / modifier un bâtiment), pour les pastilles de la navbar :
@@ -83,20 +54,19 @@ const toCorrectCount = computed(() => myBuildings.value.filter((b) => b.status =
 const canView = (b) =>
     (b.status === 'autorise' && b.position !== null)
     || currentRole.value === 'gestionnaire'
-    || (!!userId.value && b.ownerId === userId.value)
+    || isOwnedBy(b, userId.value)
 
 // "Crêperie du Lac" -> "creperie-du-lac"
 const slugify = (s) => normalize(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'batiment'
 
 // Les rubriques que le prestataire renseigne pour un type : description, horaires, ce qu'il propose,
-// puis les champs propres au type (style, besoins techniques…), le menu et le programme s'il y en a.
+// puis les champs propres au type (style, besoins techniques…) et le menu s'il y en a un.
 const contentKeys = (typeKey) => pointsOf(typeKey).map((p) => p.key)
 
-// Les rubriques qui sont des listes (plats d'un menu, créneaux d'un programme) :
+// Les rubriques qui sont des listes (les plats d'un menu) :
 // chacune a sa façon de se copier et de vérifier un élément (renvoie un texte d'erreur ou null).
 const listRubriques = {
     menu: { copy: copyMenu, problem: dishProblem },
-    programme: { copy: copyProgramme, problem: slotProblem },
 }
 
 // Tous les noms de rubriques qui existent, tous types confondus
@@ -130,7 +100,7 @@ function addBuilding(data, ownerId) {
         type: data.type,
         status: 'en_attente',
         organisation: false,
-        ownerId,
+        ownerIds: [ownerId],
         position: null,
         rotation: 0,
         size: [...type.size],
@@ -151,7 +121,7 @@ const getById = (id) => buildings.value.find((b) => b.id === id)
 function ownBuilding(id) {
     const b = getById(id)
     if (!b) throw new Error('Bâtiment introuvable.')
-    if (!userId.value || b.ownerId !== userId.value) throw new Error('Vous ne pouvez modifier que vos propres bâtiments.')
+    if (!isOwnedBy(b, userId.value)) throw new Error('Vous ne pouvez modifier que vos propres bâtiments.')
     return b
 }
 
@@ -159,7 +129,7 @@ function ownBuilding(id) {
 // Jamais le nom, le type, la taille ni l'emplacement : c'est le gestionnaire qui les décide.
 function updateBuilding(id, changes) {
     const b = ownBuilding(id)
-    if (b.status === 'refuse') throw new Error('Cette demande a été refusée : elle ne peut plus être modifiée.')
+    if (b.status === 'refuse') throw new Error("Cette demande a été refusée : elle ne peut pas être modifiée tant que l'organisation ne l'a pas réanalysée.")
     const allowed = contentKeys(b.type)
     const keys = ALL_CONTENT_KEYS.filter((key) => key in changes)
     for (const key of keys) {
@@ -185,15 +155,20 @@ function resubmitBuilding(id) {
 }
 
 // ---- Gestionnaire : décider d'une demande ----
-// Trois décisions possibles, uniquement sur une demande "en attente" :
-//   autoriser | demander des modifications (le prestataire corrige puis renvoie) | refuser (définitif, avec un motif).
+// Trois décisions possibles sur une demande "en attente" :
+//   autoriser | demander des modifications (le prestataire corrige puis renvoie) | refuser (avec un motif).
+// Une demande refusée peut être réanalysée : le gestionnaire peut alors l'autoriser ou demander des modifications
+// (on ne refuse pas deux fois la même demande).
 // Un retour = { message, remarks } : un message général et des remarques par rubrique ({ description: '…' }).
 
-function pendingRequest(id) {
+function pendingRequest(id, { reanalysis = false } = {}) {
     if (currentRole.value !== 'gestionnaire') throw new Error('Seul le gestionnaire peut traiter une demande.')
     const b = getById(id)
     if (!b) throw new Error('Bâtiment introuvable.')
-    if (b.status !== 'en_attente') throw new Error('Seule une demande en attente peut être traitée.')
+    const allowed = reanalysis ? ['en_attente', 'refuse'] : ['en_attente']
+    if (!allowed.includes(b.status)) {
+        throw new Error(reanalysis ? 'Seule une demande en attente ou refusée peut être traitée.' : 'Seule une demande en attente peut être refusée.')
+    }
     return b
 }
 
@@ -211,14 +186,14 @@ function cleanFeedback(b, feedback) {
 }
 
 function authorizeBuilding(id) {
-    const b = pendingRequest(id)
+    const b = pendingRequest(id, { reanalysis: true })
     b.status = 'autorise'
     b.feedback = null
     persistBuildings()
 }
 
 function requestChanges(id, feedback) {
-    const b = pendingRequest(id)
+    const b = pendingRequest(id, { reanalysis: true })
     const cleaned = cleanFeedback(b, feedback)
     if (!cleaned.message && Object.keys(cleaned.remarks).length === 0) {
         throw new Error('Écrivez un message ou une remarque sur au moins un point.')

@@ -12,11 +12,11 @@ import { useSelection } from '@/composables/useSelection.js'
 const { getById } = useBuildings()
 const { hoveredId, hoverKeep, hoverRelease, hoverClear } = useHover()
 const { placingId, canMove, startPlacing } = usePlacement()
-const { dialogOpen } = useSelection()
+const { selectedId, infoOpen } = useSelection()
 
 const building = computed(() => (hoveredId.value ? getById(hoveredId.value) ?? null : null))
 const movable = computed(() => canMove(building.value))
-const visible = computed(() => !!building.value && !dialogOpen.value && !placingId.value)
+const visible = computed(() => !!building.value && !(infoOpen.value && building.value.id === selectedId.value) && !placingId.value)
 
 // Position de la souris, suivie sur toute la fenêtre
 const pointer = ref({ x: 0, y: 0 })
@@ -66,17 +66,17 @@ function move() {
   gap: 2px;
   max-width: 220px;
   padding: 6px 10px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  color: #222;
-  font-family: system-ui, sans-serif;
+  border: 1px solid var(--fw-border-strong, #555);
+  border-radius: 0;
+  background: var(--fw-overlay, rgba(255, 255, 255, 0.96));
+  box-shadow: none;
+  color: var(--fw-text, #222);
+  font-family: var(--fw-font, system-ui, sans-serif);
   font-size: 13px;
   pointer-events: none; /* un simple nom ne doit pas gêner la souris */
 }
 .hover-card.interactive { pointer-events: auto; }
 .name { font-size: 14px; }
-.type { font-size: 12px; color: #666; }
-.move { align-self: flex-start; margin-top: 4px; }
+.type { font-size: 12px; color: var(--fw-muted, #666); }
+.move { align-self: center; margin-top: 6px; } /* le bouton est centré dans la carte */
 </style>

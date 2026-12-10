@@ -31,3 +31,17 @@
   padding: 0.05rem 0.4rem;
   font-size: 0.75rem;
 }
+
+/* Charte du site pour les pages de la carte (shell festival, voir App.vue) : carrées, police mono, fond teinté sombre */
+.festival-shell .tag
+{
+  border-color: color-mix(in srgb, var(--tag) 60%, black);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tag) 22%, black);
+  color: color-mix(in srgb, var(--tag) 45%, white);
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

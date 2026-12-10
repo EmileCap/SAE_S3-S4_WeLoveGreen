@@ -22,17 +22,14 @@ const { placingId } = usePlacement()
     <PlacementBar v-if="placingId" />
   </div>
   <HoverCard />
-  <!-- La fenêtre d'infos (InfoDialog) est dans App.vue : elle sert aussi sur les autres pages -->
+  <!-- Les infos d'un bâtiment se dépliaient dans une fenêtre : elles sont maintenant dans la barre de filtres (BuildingDetails) -->
 </template>
 
 <style scoped>
-/* La scène occupe tout l'écran sous la barre de navigation (48 px) ; la barre de filtres s'ouvre par-dessus */
+/* La scène occupe tout le shell festival, sous la navbar principale (App.vue) ; la barre de filtres s'ouvre par-dessus */
 .stage
 {
-  position: fixed;
-  top: 48px;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: absolute;
+  inset: 0;
 }
 </style>

@@ -121,9 +121,9 @@ function send() {
 
 <style scoped>
 .thread { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
-.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--fw-border, #e5e7eb); }
 h2 { margin: 0; font-size: 18px; }
-.sub { margin: 2px 0 0; font-size: 13px; color: #666; }
+.sub { margin: 2px 0 0; font-size: 13px; color: var(--fw-muted, #666); }
 .links { display: flex; justify-content: center; }
 .status.ouverte { --tag: #d39e00; }
 .status.repondue { --tag: #198754; }
@@ -132,16 +132,16 @@ h2 { margin: 0; font-size: 18px; }
 .messages { flex: 1; min-height: 120px; max-height: 46vh; margin: 0; padding: 12px 0; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .message { display: flex; align-items: flex-end; gap: 8px; max-width: 85%; align-self: flex-start; }
 .message.mine { align-self: flex-end; flex-direction: row-reverse; }
-.bubble { min-width: 0; padding: 8px 12px; border-radius: 12px; background: #f1f3f5; }
-.message.mine .bubble { background: #e8f1fb; }
+.bubble { min-width: 0; padding: 8px 12px; border-radius: 0; background: var(--fw-surface-2, #f1f3f5); }
+.message.mine .bubble { background: var(--fw-info-bg, #e8f1fb); }
 .bubble p { margin: 0; }
-.meta { font-size: 12px; color: #666; }
+.meta { font-size: 12px; color: var(--fw-muted, #666); }
 .body { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
 
-.reply { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
-textarea { padding: 8px; border: 1px solid #bbb; border-radius: 6px; font: inherit; resize: vertical; }
-.error { margin: 0; color: #b00020; font-size: 13px; text-align: center; }
+.reply { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--fw-border, #e5e7eb); }
+textarea { padding: 8px; border: 1px solid var(--fw-border-strong, #bbb); border-radius: 0; font: inherit; resize: vertical; }
+.error { margin: 0; color: var(--fw-danger, #b00020); font-size: 13px; text-align: center; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.closed { padding-top: 10px; border-top: 1px solid #e5e7eb; text-align: center; color: #666; font-size: 13px; }
+.closed { padding-top: 10px; border-top: 1px solid var(--fw-border, #e5e7eb); text-align: center; color: var(--fw-muted, #666); font-size: 13px; }
 .closed p { margin: 0 0 8px; }
 </style>

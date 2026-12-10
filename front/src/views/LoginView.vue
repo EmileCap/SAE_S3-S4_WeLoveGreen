@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PublicNavbar from '../components/PublicNavbar.vue'
 import { authenticate } from '../services/loginService'
-import { saveSession } from '../services/sessionService'
+import { homeRouteFor, saveSession } from '../services/sessionService'
 
 const router = useRouter()
 const login = ref('')
@@ -32,12 +32,14 @@ function signIn() {
 
   isSubmitting.value = false
 
-  if (user.role === 'visiteur') {
-    if (router.currentRoute.value.query.redirectTo) {
-      router.push(router.currentRoute.value.query.redirectTo)
-      return
-    }
+  // La page demandée avant la connexion (adresse interne) ; le routeur vérifie ensuite que le rôle y a droit
+  const redirectTo = router.currentRoute.value.query.redirectTo
+  if (typeof redirectTo === 'string' && redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
+    router.push(redirectTo)
+    return
+  }
 
+  if (user.role === 'visiteur') {
     if (router.currentRoute.value.query.redirect === 'commandes') {
       router.push({ name: 'client-meals' })
       return
@@ -52,17 +54,8 @@ function signIn() {
     return
   }
 
-  if (user.role === 'organisateur') {
-    router.push({ name: 'dashboard', query: { section: 'Programmation' } })
-    return
-  }
-
-  if (user.role === 'prestataire') {
-    router.push({ name: 'dashboard', query: { section: 'Ma programmation' } })
-    return
-  }
-
-  router.push({ name: 'dashboard' })
+  // Organisateur : sa page Programmation ; prestataire : Ma programmation
+  router.push(homeRouteFor(user))
 }
 </script>
 

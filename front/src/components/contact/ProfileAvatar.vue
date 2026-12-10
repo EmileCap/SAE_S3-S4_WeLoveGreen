@@ -15,6 +15,6 @@ defineProps({
 
 <style scoped>
 .avatar { width: var(--size); height: var(--size); border-radius: 50%; flex: none; object-fit: cover; }
-.blank { display: inline-flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #d5d9df; }
-.blank svg { width: 82%; height: 82%; fill: #fff; }
+.blank { display: inline-flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #2a2a2a; border: 1px solid #444; box-sizing: border-box; }
+.blank svg { width: 82%; height: 82%; fill: #777; }
 </style>

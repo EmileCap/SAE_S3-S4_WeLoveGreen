@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getSession } from '../services/sessionService'
+import { useAuth } from '@/composables/useAuth.js'
 
 const props = defineProps({
   activePage: {
@@ -11,16 +11,17 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const user = getSession()
-const isClient = computed(() => user?.role === 'visiteur' || user?.role === 'client')
+// Réactif : la navbar reste juste après une connexion ou une déconnexion, même sur les pages de la carte
+const { role } = useAuth()
+const isClient = computed(() => role.value === 'client')
 
 function openMyProgramme() {
   if (isClient.value) {
-    router.push({ name: 'client-dashboard' })
+    router.push({ name: 'mon-programme' })
     return
   }
 
-  router.push({ name: 'login', query: { redirect: 'mon-programme' } })
+  router.push({ name: 'login', query: { redirectTo: '/festival/mon-programme' } })
 }
 </script>
 
@@ -42,7 +43,13 @@ function openMyProgramme() {
       >
         Programme
       </RouterLink>
-      <RouterLink class="nav-link" :to="{ name: 'carte' }">Carte du festival</RouterLink>
+      <RouterLink
+        class="nav-link"
+        :class="{ active: props.activePage === 'Carte du festival' }"
+        :to="{ name: 'carte' }"
+      >
+        Carte du festival
+      </RouterLink>
       <RouterLink
         class="nav-link"
         :class="{ active: props.activePage === 'Acheter un pass' }"

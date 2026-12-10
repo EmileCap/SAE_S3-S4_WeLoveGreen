@@ -30,7 +30,7 @@ const folded = defineModel('folded', { type: Boolean, default: false })
 </template>
 
 <style scoped>
-.panel { scroll-margin-top: 8px; margin-bottom: 20px; padding: 16px 20px; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+.panel { scroll-margin-top: 8px; margin-bottom: 20px; padding: 16px 20px; background: var(--fw-surface, #fff); border-radius: 0; box-shadow: var(--fw-shadow, 0 1px 4px rgba(0, 0, 0, 0.1)); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .head.folded { margin-bottom: 0; }
 h2 { margin: 0; font-size: 16px; }

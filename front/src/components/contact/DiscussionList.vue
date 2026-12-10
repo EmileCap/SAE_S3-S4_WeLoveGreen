@@ -54,21 +54,21 @@ function details(d) {
 </template>
 
 <style scoped>
-.empty { margin: 8px 0; color: #666; font-size: 13px; text-align: center; }
+.empty { margin: 8px 0; color: var(--fw-muted, #666); font-size: 13px; text-align: center; }
 .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .row
 {
   display: flex; align-items: flex-start; gap: 10px; width: 100%;
-  padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px;
-  background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  padding: 10px 12px; border: 1px solid var(--fw-border, #e5e7eb); border-radius: 0;
+  background: var(--fw-surface, #fff); text-align: left; font: inherit; color: inherit; cursor: pointer;
 }
-.row:hover { background: #f3f4f6; }
-.row.selected { border-color: #6b7280; background: #f3f4f6; }
+.row:hover { background: var(--fw-surface-2, #f3f4f6); }
+.row.selected { border-color: var(--accent, #c0fe04); background: var(--fw-surface-2, #f3f4f6); }
 .text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .top { display: flex; align-items: center; gap: 8px; }
-.unread { width: 9px; height: 9px; border-radius: 50%; background: #1a56db; flex: none; }
+.unread { width: 9px; height: 9px; border-radius: 50%; background: var(--accent, #c0fe04); flex: none; }
 .subject { font-size: 14px; }
-.details { font-size: 12px; color: #666; }
+.details { font-size: 12px; color: var(--fw-muted, #666); }
 .status { align-self: flex-start; }
 .status.ouverte { --tag: #d39e00; }
 .status.repondue { --tag: #198754; }

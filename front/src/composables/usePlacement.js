@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAuth } from './useAuth.js'
 import { useBuildings } from './useBuildings.js'
 import { useSelection } from './useSelection.js'
@@ -34,7 +34,7 @@ function startPlacing(id) {
     const b = getById(id)
     if (!b || b.status !== 'autorise') throw new Error('Ce bâtiment ne peut pas être placé.')
     if (b.organisation) throw new Error("Ce bâtiment de l'organisation est fixe : il ne se déplace pas.")
-    clear() // ferme la fenêtre d'infos
+    clear() // replie les infos et retire la mise en évidence
     placingId.value = id
     cursor.value = null
     rotation.value = b.rotation ?? 0 // on part de la rotation actuelle du bâtiment
@@ -47,6 +47,9 @@ function stopPlacing() {
     cursor.value = null
     rotation.value = 0
 }
+
+// Un placement en cours n'a plus de sens si l'on se déconnecte ou si le rôle change
+watch(currentRole, stopPlacing)
 
 // Tourne le bâtiment d'un quart de tour (sans effet hors du mode placement)
 function rotate() {

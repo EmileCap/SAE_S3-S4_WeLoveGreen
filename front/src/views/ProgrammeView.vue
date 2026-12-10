@@ -1,26 +1,68 @@
 <script setup>
 import { computed, ref } from 'vue'
-import PublicNavbar from '../components/PublicNavbar.vue'
-import { formatProgrammeDate, formatProgrammeTime, getProgramme } from '../services/programmeService'
+import { useRoute, useRouter } from 'vue-router'
+import MainNavbar from '../components/layout/MainNavbar.vue'
+import { useBuildings } from '@/composables/useBuildings.js'
+import { useFavorites } from '@/composables/useFavorites.js'
+import { useSelection } from '@/composables/useSelection.js'
+import { buildingOfEmplacement } from '@/services/festivalMapService.js'
+import {
+  formatProgrammeDate,
+  formatProgrammeTime,
+  getProgramme,
+  getProgrammeLocations,
+} from '../services/programmeService'
+
+const route = useRoute()
+const router = useRouter()
+const { visibleBuildings } = useBuildings()
+const { canFavorite, isFavorite, toggleFavorite } = useFavorites()
+const { highlight } = useSelection()
 
 const events = ref(getProgramme())
+const places = getProgrammeLocations()
 const selectedDate = ref('all')
 const selectedEvent = ref(null)
+
+// Le lieu choisi est gardé dans l'adresse (/programme?lieu=2) : « Voir le programme » d'une scène de la carte arrive ici
+// déjà filtré sur la scène, et le filtre se partage et survit au retour en arrière du navigateur.
+const selectedPlace = computed(() => {
+  const place = String(route.query.lieu ?? '')
+  return places.some((p) => String(p.id) === place) ? place : 'all'
+})
+function selectPlace(place) {
+  router.replace({ query: place === 'all' ? {} : { lieu: place } })
+}
+
 const dates = computed(() => [...new Set(events.value.map((event) => event.date))])
 const filteredEvents = computed(() =>
-  selectedDate.value === 'all'
-    ? events.value
-    : events.value.filter((event) => event.date === selectedDate.value),
+  events.value.filter(
+    (event) =>
+      (selectedDate.value === 'all' || event.date === selectedDate.value) &&
+      (selectedPlace.value === 'all' || String(event.emplacementId) === selectedPlace.value),
+  ),
 )
 const groupedEvents = computed(() =>
   dates.value
-    .filter((date) => selectedDate.value === 'all' || selectedDate.value === date)
     .map((date) => ({
       date,
       label: formatProgrammeDate(date),
       events: filteredEvents.value.filter((event) => event.date === date),
-    })),
+    }))
+    .filter((group) => group.events.length > 0),
 )
+
+// La scène de la carte où se déroule l'événement ouvert, si elle est sur la carte
+const mapBuilding = computed(() => {
+  const id = buildingOfEmplacement(selectedEvent.value?.emplacementId)
+  return id ? (visibleBuildings.value.find((building) => building.id === id) ?? null) : null
+})
+
+function showOnMap() {
+  highlight(mapBuilding.value.id)
+  closeEvent()
+  router.push({ name: 'carte' })
+}
 
 function openEvent(event) {
   selectedEvent.value = event
@@ -33,7 +75,7 @@ function closeEvent() {
 
 <template>
   <main class="programme-page">
-    <PublicNavbar active-page="Programme" />
+    <MainNavbar />
 
     <section class="programme-hero">
       <p class="eyebrow">10 — 12 JUILLET 2026 · PARIS</p>
@@ -66,6 +108,28 @@ function closeEvent() {
         </div>
       </div>
 
+      <div class="place-filters" role="group" aria-label="Filtrer par lieu">
+        <span>LIEU</span>
+        <button
+          class="filter-button"
+          :class="{ selected: selectedPlace === 'all' }"
+          type="button"
+          @click="selectPlace('all')"
+        >
+          Tous
+        </button>
+        <button
+          v-for="place in places"
+          :key="place.id"
+          class="filter-button"
+          :class="{ selected: selectedPlace === String(place.id) }"
+          type="button"
+          @click="selectPlace(String(place.id))"
+        >
+          {{ place.name }}
+        </button>
+      </div>
+
       <section v-for="group in groupedEvents" :key="group.date" class="day-group">
         <div class="day-heading">
           <h2>{{ group.label }}</h2>
@@ -96,7 +160,9 @@ function closeEvent() {
         </div>
       </section>
 
-      <p v-if="!filteredEvents.length" class="empty-state">Aucun événement prévu pour cette date.</p>
+      <p v-if="!filteredEvents.length" class="empty-state">
+        {{ selectedPlace === 'all' ? 'Aucun événement prévu pour cette date.' : 'Aucun événement ne correspond à ces filtres.' }}
+      </p>
     </section>
 
     <div v-if="selectedEvent" class="modal-backdrop" @click.self="closeEvent" @keydown.esc="closeEvent">
@@ -131,6 +197,21 @@ function closeEvent() {
             <p class="modal-description">
               Retrouvez cet événement au festival We Love Green. Consultez le programme et préparez votre venue.
             </p>
+            <div v-if="canFavorite || mapBuilding" class="modal-actions">
+              <button
+                v-if="canFavorite"
+                class="filter-button"
+                :class="{ selected: isFavorite(selectedEvent.id) }"
+                type="button"
+                :aria-pressed="isFavorite(selectedEvent.id)"
+                @click="toggleFavorite(selectedEvent.id)"
+              >
+                {{ isFavorite(selectedEvent.id) ? '♥ Dans mon programme' : '♡ Ajouter à mon programme' }}
+              </button>
+              <button v-if="mapBuilding" class="filter-button" type="button" @click="showOnMap">
+                Voir sur la carte
+              </button>
+            </div>
           </div>
       </section>
     </div>
@@ -231,6 +312,23 @@ function closeEvent() {
 .filter-button:hover {
   border-color: #c0fe04;
   color: #c0fe04;
+}
+
+.place-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #333;
+  padding: 16px 0;
+}
+
+.place-filters > span {
+  margin-right: 8px;
+  color: #999;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
 }
 
 .day-group {
@@ -453,6 +551,13 @@ function closeEvent() {
   line-height: 1.7;
 }
 
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
 @media (max-width: 900px) {
   .event-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -469,7 +574,8 @@ function closeEvent() {
     padding: 0 18px 60px;
   }
 
-  .programme-page :deep(.site-header) {
+  .programme-page :deep(.site-header),
+  .programme-page :deep(.navbar) {
     min-height: 70px;
   }
 
@@ -487,7 +593,8 @@ function closeEvent() {
     min-height: 68px;
   }
 
-  .date-filters {
+  .date-filters,
+  .place-filters {
     gap: 5px;
   }
 

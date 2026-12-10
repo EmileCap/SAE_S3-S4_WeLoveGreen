@@ -4,11 +4,11 @@ import { buildingTypes } from '@/data/buildingTypes.js'
 import { extraFields } from '@/data/buildingFields.js'
 import { festival } from '@/data/festival.js'
 import MenuEditor from './MenuEditor.vue'
-import ProgrammeEditor from './ProgrammeEditor.vue'
 
 // Les rubriques à remplir pour un bâtiment : elles changent selon le type
-// (restaurant : ce qu'on vend + menu ; scène : ce qu'on programme + style + besoins techniques + programme).
-// v-model = le brouillon { description, opens, sells, style, needs, menu, programme } (voir utils/buildingDraft.js).
+// (restaurant : ce qu'on vend + menu ; scène : ce qu'on programme + style + besoins techniques).
+// Le programme d'une scène n'est pas saisi ici : c'est celui du festival (db.json), voir la page Programme.
+// v-model = le brouillon { description, opens, sells, style, needs, menu } (voir utils/buildingDraft.js).
 // remarks = les remarques du gestionnaire, affichées en face de chaque rubrique : { description: '…' }
 const props = defineProps({
   type: { type: String, required: true },
@@ -53,23 +53,16 @@ const closing = festival.closes.replace(':', 'h')
       <p v-if="remarks.menu" class="remark">Remarque du gestionnaire : {{ remarks.menu }}</p>
       <MenuEditor v-model="draft.menu" />
     </section>
-
-    <section v-if="typeInfo.hasProgramme" class="list">
-      <h3>Programme</h3>
-      <p class="hint">Les créneaux de la scène : tout le monde les voit sur la page de programmation de la scène.</p>
-      <p v-if="remarks.programme" class="remark">Remarque du gestionnaire : {{ remarks.programme }}</p>
-      <ProgrammeEditor v-model="draft.programme" :guests="!!typeInfo.hasGuests" />
-    </section>
   </div>
 </template>
 
 <style scoped>
 .fields { display: flex; flex-direction: column; gap: 10px; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #444; flex: 1; }
-input, textarea { padding: 8px; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
-.hint { font-size: 12px; color: #777; }
-.remark { margin: -4px 0 0; padding: 6px 10px; border-left: 3px solid #e67e22; background: #fff4e5; font-size: 13px; color: #6b3a00; }
-.list { margin-top: 6px; padding-top: 12px; border-top: 1px solid #ddd; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fw-text-soft, #444); flex: 1; }
+input, textarea { padding: 8px; border: 1px solid var(--fw-border-strong, #bbb); border-radius: 0; font: inherit; }
+.hint { font-size: 12px; color: var(--fw-dim, #777); }
+.remark { margin: -4px 0 0; padding: 6px 10px; border-left: 3px solid #e67e22; background: var(--fw-warn-bg, #fff4e5); font-size: 13px; color: var(--fw-warn-text, #6b3a00); }
+.list { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--fw-border, #ddd); }
 h3 { margin: 0 0 8px; font-size: 16px; }
 .list .hint { margin: 0 0 8px; }
 .list .remark { margin: 0 0 10px; }

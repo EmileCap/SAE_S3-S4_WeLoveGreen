@@ -8,7 +8,7 @@ import { clearSession, getSession } from '../services/sessionService'
 const router = useRouter()
 const user = getSession()
 const events = getProgramme()
-const activePage = ref('Mon programme')
+const activePage = ref('Mon espace')
 const message = computed(() => `${activePage.value} - Client FONCTIONNE`)
 
 function signOut() {

@@ -10,6 +10,7 @@ function mapApiEvent(event) {
     type: event.typeEvenement?.libelle ?? 'Événement',
     location: event.emplacement?.nom ?? 'Lieu à confirmer',
     zone: event.emplacement?.zone ?? null,
+    emplacementId: event.emplacement?.id ?? null,
     capacity: event.capacite ?? null,
     image: event.image ?? null,
   }
@@ -32,6 +33,7 @@ function mapLocalEvent(event) {
     type: eventType?.libbele_type_evenement ?? 'Événement',
     location: location?.Nom_Emplacement ?? 'Lieu à confirmer',
     zone: location?.Zone_Emplacement ?? null,
+    emplacementId: location?.Id_Emplacement ?? null,
     capacity: event.capacite_evenement ?? null,
     image: event.image_evenement ?? null,
   }
@@ -46,6 +48,15 @@ export function getProgramme(events = database.evenements ?? []) {
     .map(mapProgrammeEvent)
     .filter((event) => event.title && event.start)
     .sort((first, second) => new Date(first.start) - new Date(second.start))
+}
+
+// Les lieux du festival (table Emplacement) : ce qui permet de filtrer le programme par lieu, ou d'ouvrir celui d'une scène de la carte
+export function getProgrammeLocations() {
+  return (database.Emplacement ?? []).map((place) => ({
+    id: place.Id_Emplacement,
+    name: place.Nom_Emplacement,
+    zone: place.Zone_Emplacement ?? null,
+  }))
 }
 
 export function formatProgrammeDate(date) {

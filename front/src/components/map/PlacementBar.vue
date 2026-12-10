@@ -37,11 +37,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   justify-content: center;
   gap: 10px;
   padding: 8px 12px 8px 16px;
-  background: #fff;
-  color: #222;
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  font-family: system-ui, sans-serif;
+  background: var(--fw-surface, #fff);
+  color: var(--fw-text, #222);
+  border: 1px solid var(--accent, #c0fe04);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--fw-font, system-ui, sans-serif);
   font-size: 15px;
   white-space: nowrap;
 }

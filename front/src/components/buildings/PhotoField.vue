@@ -52,11 +52,11 @@ async function onFile(event) {
 
 <style scoped>
 .photo-field { display: flex; align-items: center; gap: 12px; }
-.preview { display: flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 64px; overflow: hidden; border: 1px dashed #9aa0a6; border-radius: 10px; background: #f1f3f5; }
+.preview { display: flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 64px; overflow: hidden; border: 1px dashed #9aa0a6; border-radius: 0; background: var(--fw-surface-2, #f1f3f5); }
 .preview.round { border-radius: 50%; }
 .preview img { width: 100%; height: 100%; object-fit: cover; }
-.none { padding: 0 4px; font-size: 10px; line-height: 1.2; text-align: center; color: #6c757d; }
+.none { padding: 0 4px; font-size: 10px; line-height: 1.2; text-align: center; color: var(--fw-muted, #6c757d); }
 .side { display: flex; flex-direction: column; gap: 4px; }
 .buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.error { margin: 0; color: #b00020; font-size: 12px; }
+.error { margin: 0; color: var(--fw-danger, #b00020); font-size: 12px; }
 </style>

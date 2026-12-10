@@ -6,6 +6,9 @@ import { formatHours, toMinutes } from '@/utils/hours.js'
 // La fermeture à 02:00 tombe "le lendemain" : le festival dure de 11:00 à 02:00 du matin.
 export const festival = { opens: '11:00', closes: '02:00' }
 
+// L'heure d'ouverture, en nombre (11) : c'est la première heure proposée sous la carte et dans le filtre « Ouverts à … »
+export const openingHour = Number(festival.opens.split(':')[0])
+
 const isTime = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t ?? '')
 
 // Minutes écoulées depuis l'ouverture du festival (02:00 -> 900, soit 15 h après 11:00)

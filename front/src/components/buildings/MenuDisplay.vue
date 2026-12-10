@@ -57,29 +57,29 @@ const allergenText = (dish) =>
 
 <style scoped>
 h3 { margin: 0 0 4px; font-size: 15px; }
-h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #666; }
+h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fw-muted, #666); }
 ul { margin: 0; padding: 0; list-style: none; }
 li { margin-bottom: 8px; }
 li.match { padding-left: 8px; border-left: 3px solid #198754; }
 p { margin: 0; }
-.empty { font-size: 13px; color: #666; }
+.empty { font-size: 13px; color: var(--fw-muted, #666); }
 .head { display: flex; justify-content: space-between; gap: 8px; }
 .price { margin-left: auto; white-space: nowrap; }
 .match-badge { --tag: #198754; align-self: center; }
-.desc { font-size: 13px; color: #444; }
+.desc { font-size: 13px; color: var(--fw-text-soft, #444); }
 .diet { --tag: #198754; margin-top: 2px; }
-.meta { font-size: 12px; color: #555; }
-.photo { float: right; width: 56px; height: 56px; margin: 0 0 4px 8px; border-radius: 8px; object-fit: cover; }
-.photo.empty { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 2px; border: 1px dashed #adb5bd; background: #f1f3f5; color: #868e96; font-size: 10px; line-height: 1.2; text-align: center; }
+.meta { font-size: 12px; color: var(--fw-muted, #555); }
+.photo { float: right; width: 56px; height: 56px; margin: 0 0 4px 8px; border-radius: 0; object-fit: cover; }
+.photo.empty { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 2px; border: 1px dashed #adb5bd; background: var(--fw-surface-2, #f1f3f5); color: var(--fw-muted, #868e96); font-size: 10px; line-height: 1.2; text-align: center; }
 
 /* Présentation en cartes : texte plus gros, une carte par plat, deux colonnes quand il y a la place */
 .cards h4
 {
   margin: 22px 0 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--fw-border, #e5e7eb);
   font-size: 14px;
-  color: #222;
+  color: var(--fw-text, #222);
 }
 .cards div:first-of-type h4 { margin-top: 8px; }
 .cards ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
@@ -90,12 +90,12 @@ p { margin: 0; }
   gap: 6px;
   margin: 0;
   padding: 14px 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--fw-border, #e5e7eb);
+  border-radius: 0;
+  background: var(--fw-surface, #fff);
 }
-.cards li.match { border: 1px solid #198754; border-left-width: 3px; background: #f2faf6; padding-left: 16px; }
-.cards .photo { float: none; width: 100%; height: 160px; margin: 0 0 4px; border-radius: 8px; }
+.cards li.match { border: 1px solid #198754; border-left-width: 3px; background: var(--fw-ok-bg, #f2faf6); padding-left: 16px; }
+.cards .photo { float: none; width: 100%; height: 160px; margin: 0 0 4px; border-radius: 0; }
 .cards .photo.empty { font-size: 13px; }
 .cards .head { flex-wrap: wrap; align-items: baseline; font-size: 17px; }
 .cards .price { font-weight: 700; }

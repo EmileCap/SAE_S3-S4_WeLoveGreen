@@ -4,14 +4,14 @@
 // proposeLabel, proposePlaceholder : libellé et exemple du champ "ce que vous proposez" (champ sells du bâtiment).
 // fields     : champs propres au type, en plus de description, horaires et sells (voir data/buildingFields.js).
 // hasMenu    : true = le bâtiment a un menu (plats, prix, allergènes…), voir data/menu.js.
-// hasProgramme : true = le bâtiment a un programme (créneaux : artiste, jour, heures…), voir data/programme.js.
-// hasGuests  : true = chaque créneau du programme peut avoir des intervenants invités (nom + fonction), comme à Think Talk.
+// hasProgramme : true = le bâtiment a un programme : celui du festival (db.json, page Programme), filtré sur le lieu de la scène,
+//                voir emplacementOfBuilding dans services/festivalMapService.js.
 // Ce que partagent les 4 scènes
 const scene = { reservable: true, proposeLabel: 'Ce que vous programmez', fields: ['style', 'needs'], hasProgramme: true }
 
 export const buildingTypes = {
     'scene-musique': { ...scene, label: 'Scène musique', color: '#c0392b', size: [16, 8, 8], proposePlaceholder: 'ex. Concerts, DJ sets' },
-    'scene-thinktalk': { ...scene, hasGuests: true, label: 'Scène Think Talk', color: '#2980b9', size: [9, 4, 7], proposePlaceholder: 'ex. Conférences, débats' },
+    'scene-thinktalk': { ...scene, label: 'Scène Think Talk', color: '#2980b9', size: [9, 4, 7], proposePlaceholder: 'ex. Conférences, débats' },
     'scene-art': { ...scene, label: 'Scène Art', color: '#8e44ad', size: [9, 4, 7], proposePlaceholder: 'ex. Expositions, performances' },
     'scene-humour': { ...scene, label: 'Scène Humour', color: '#f39c12', size: [9, 4, 7], proposePlaceholder: 'ex. Spectacles, stand-up' },
     'restaurant': {

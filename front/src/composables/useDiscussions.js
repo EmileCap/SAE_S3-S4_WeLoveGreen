@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
-import { discussionsData, topics } from '@/data/discussions.js'
+import { topics } from '@/data/discussions.js'
+import { readDiscussions, saveDiscussions } from '@/services/festivalMapService.js'
 import { useAuth } from './useAuth.js'
 import { useBuildings } from './useBuildings.js'
 
@@ -10,29 +11,10 @@ import { useBuildings } from './useBuildings.js'
 const { currentRole, userId, session } = useAuth()
 const { myBuildings } = useBuildings()
 
-const DISCUSSIONS_STORAGE_KEY = 'welovegreen-festival-discussions'
-
-function readDiscussions() {
-    if (typeof localStorage === 'undefined') return structuredClone(discussionsData)
-    try {
-        const stored = JSON.parse(localStorage.getItem(DISCUSSIONS_STORAGE_KEY) ?? 'null')
-        return Array.isArray(stored) ? stored : structuredClone(discussionsData)
-    } catch {
-        return structuredClone(discussionsData)
-    }
-}
-
 const discussions = ref(readDiscussions())
 let counter = 0
 
-function persistDiscussions() {
-    if (typeof localStorage === 'undefined') return
-    try {
-        localStorage.setItem(DISCUSSIONS_STORAGE_KEY, JSON.stringify(discussions.value))
-    } catch {
-        // Les échanges restent disponibles en mémoire si le navigateur bloque le stockage.
-    }
-}
+const persistDiscussions = () => saveDiscussions(discussions.value)
 
 const MAX_TEXT = 1000
 

@@ -31,18 +31,18 @@ export const discussionStatuses = {
 
 export const discussionsData = [
     {
-        id: 'discussion-1', ownerId: 'presta-1', topic: 'electricite', subject: 'Prises 32 A pour La Halle Gourmande',
-        buildingId: 'restaurant-central', closed: false, seen: { prestataire: 1, gestionnaire: 2 },
+        id: 'discussion-1', ownerId: 'presta-1', topic: 'electricite', subject: 'Prises 32 A pour La Crêperie du Lac',
+        buildingId: 'restaurant-2', closed: false, seen: { prestataire: 1, gestionnaire: 2 },
         messages: [
-            { id: 'd1-1', from: 'prestataire', at: '2026-11-23T14:02:00', text: 'Bonjour, il me faudrait 2 prises 32 A pour les cuisines de La Halle Gourmande.' },
+            { id: 'd1-1', from: 'prestataire', at: '2026-11-23T14:02:00', text: 'Bonjour, il me faudrait 2 prises 32 A pour les crêpières de La Crêperie du Lac.' },
             { id: 'd1-2', from: 'gestionnaire', at: '2026-11-23T14:20:00', text: 'Bonjour, c’est prévu. Le raccordement sera fait la veille de l’ouverture.' },
         ],
     },
     {
-        id: 'discussion-2', ownerId: 'presta-3', topic: 'emplacement', subject: 'Un emplacement plus grand pour La Serre Créative ?',
-        buildingId: 'scene-art', closed: false, seen: { prestataire: 1, gestionnaire: 0 },
+        id: 'discussion-2', ownerId: 'presta-3', topic: 'emplacement', subject: 'Un emplacement plus grand pour CrocHouse ?',
+        buildingId: 'restaurant-central', closed: false, seen: { prestataire: 1, gestionnaire: 0 },
         messages: [
-            { id: 'd2-1', from: 'prestataire', at: '2026-11-24T09:15:00', text: 'Peut-on avoir un peu plus d’espace autour de la scène pour accueillir le public des performances ?' },
+            { id: 'd2-1', from: 'prestataire', at: '2026-11-24T09:15:00', text: 'Peut-on avoir un peu plus d’espace devant le restaurant pour la file d’attente ?' },
         ],
     },
     {

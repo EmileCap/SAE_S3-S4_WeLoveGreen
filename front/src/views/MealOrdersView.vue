@@ -8,6 +8,7 @@ import {
   isRestaurantProvider,
   validateMealOrderCollection,
 } from '../services/mealOrderService'
+import { useStaffNavItems } from '../composables/useStaffNavItems.js'
 import { getSession } from '../services/sessionService'
 
 const user = getSession()
@@ -15,12 +16,7 @@ const orders = ref([])
 const errorMessage = ref('')
 const refreshInterval = ref(null)
 const hasRestaurantActivity = computed(() => isRestaurantProvider(user))
-const navItems = [
-  { label: 'Commandes', to: { name: 'provider-meals' } },
-  { label: 'Ma programmation', to: { name: 'ma-programmation' } },
-  { label: 'Carte du festival', to: { name: 'carte' } },
-  { label: 'Statistiques' },
-]
+const navItems = useStaffNavItems()
 
 function refreshOrders() {
   orders.value = getProviderMealOrders(user)

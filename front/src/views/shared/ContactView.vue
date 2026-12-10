@@ -67,20 +67,20 @@ function created(id) {
 
 <style scoped>
 .page {
-  position: fixed;
-  inset: 48px 0 0 0;
+  position: absolute; /* dans le shell festival (App.vue), sous la navbar principale */
+  inset: 0;
   overflow-y: auto;
-  background: #f4f5f7;
-  color: #222;
-  font-family: system-ui, sans-serif;
+  background: var(--fw-bg, #f4f5f7);
+  color: var(--fw-text, #222);
+  font-family: var(--fw-font, system-ui, sans-serif);
 }
-.content { max-width: 1000px; margin: 0 auto; padding: 28px 24px 40px; }
-h1 { margin: 0 0 6px; font-size: 24px; }
-.intro { margin: 0 0 18px; font-size: 14px; color: #555; }
+.content { max-width: 1000px; margin: 0 auto; padding: 32px 24px 56px; }
+h1 { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.05; text-transform: uppercase; }
+.intro { margin: 0 0 18px; font-size: 14px; color: var(--fw-muted, #555); }
 .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
 .side { display: flex; flex-direction: column; gap: 12px; }
 .new { display: flex; } /* le bouton commence au bord gauche, comme le titre « Contact » et la liste */
-.detail { padding: 16px 20px; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); min-height: 240px; }
+.detail { padding: 16px 20px; background: var(--fw-surface, #fff); border-radius: 0; box-shadow: var(--fw-shadow, 0 1px 4px rgba(0, 0, 0, 0.1)); min-height: 240px; }
 
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
 </style>

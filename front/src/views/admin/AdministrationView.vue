@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { buildingTypes } from '@/data/buildingTypes.js'
-import { prestataireName } from '@/data/prestataires.js'
+import { ownersLabel, ownersTitle } from '@/data/prestataires.js'
 import { useDiscussions } from '@/composables/useDiscussions.js'
 import { useProgrammation } from '@/composables/useProgrammation.js'
 import { usePlacement } from '@/composables/usePlacement.js'
@@ -44,13 +44,16 @@ function run(action) {
 }
 
 const place = (id) => run(() => startPlacing(id)) // passe sur la carte en mode placement
-// « Voir sur la carte » : met le bâtiment en évidence sur la carte, sans ouvrir sa fenêtre d'infos
+// « Voir sur la carte » : met le bâtiment en évidence sur la carte, sans déplier ses infos
 const showOnMap = (id) => {
   highlight(id)
   router.push({ name: 'carte' })
 }
-// « Voir les informations » : la fenêtre d'infos s'ouvre ici, sans quitter la page
-const showInfo = (id) => select(id)
+// « Voir les informations » : la carte s'ouvre sur le bâtiment, ses infos dépliées dans la barre de filtres
+const showInfo = (id) => {
+  select(id)
+  router.push({ name: 'carte' })
+}
 
 const typeLabel = (b) => buildingTypes[b.type]?.label ?? b.type
 const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
@@ -83,7 +86,7 @@ const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
               <span class="type">{{ typeLabel(b) }}</span>
             </div>
             <p class="details">
-              Prestataire : {{ prestataireName(b.ownerId) }} · {{ b.hours }}<br />
+              {{ ownersTitle(b) }} : {{ ownersLabel(b) }} · {{ b.hours }}<br />
               <template v-if="b.sells">Propose : {{ b.sells }}<br /></template>
               Contact : {{ b.contact?.email }}<span v-if="b.contact?.phone"> · {{ b.contact.phone }}</span>
             </p>
@@ -101,7 +104,7 @@ const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
             <div class="main">
               <span class="dot" :style="{ background: typeColor(b) }"></span>
               <span class="name">{{ b.name }}</span>
-              <span class="type">{{ typeLabel(b) }} · {{ prestataireName(b.ownerId) }} · en attente de la correction du prestataire</span>
+              <span class="type">{{ typeLabel(b) }} · {{ ownersLabel(b) }} · en attente de la correction du prestataire</span>
               <RouterLink class="btn btn-sm" :to="{ name: 'examiner-demande', params: { id: b.id } }">Voir</RouterLink>
             </div>
           </li>
@@ -133,7 +136,7 @@ const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
               <span class="type">{{ typeLabel(b) }}</span>
               <button class="btn btn-sm" @click="showOnMap(b.id)">Voir sur la carte</button>
               <button class="btn btn-sm" @click="showInfo(b.id)">Voir les informations</button>
-              <span v-if="b.organisation" class="tag">Organisation</span>
+              <span v-if="b.organisation" class="tag">Fixe</span>
               <RouterLink v-else class="btn btn-sm" :to="{ name: 'examiner-demande', params: { id: b.id } }">Voir la demande</RouterLink>
               <button v-if="!b.organisation" class="btn btn-sm" @click="place(b.id)">Déplacer</button>
             </div>
@@ -149,8 +152,9 @@ const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
             <div class="main">
               <span class="dot" :style="{ background: typeColor(b) }"></span>
               <span class="name">{{ b.name }}</span>
-              <span class="type">{{ typeLabel(b) }} · {{ prestataireName(b.ownerId) }}</span>
+              <span class="type">{{ typeLabel(b) }} · {{ ownersLabel(b) }}</span>
               <RouterLink class="btn btn-sm" :to="{ name: 'examiner-demande', params: { id: b.id } }">Voir la demande</RouterLink>
+              <RouterLink class="btn btn-sm" :to="{ name: 'examiner-demande', params: { id: b.id } }">Réanalyser la demande</RouterLink>
             </div>
             <p v-if="b.feedback?.message" class="offer">Motif : {{ b.feedback.message }}</p>
             <p v-if="b.sells" class="offer">Propose : {{ b.sells }}</p>
@@ -163,34 +167,35 @@ const typeColor = (b) => buildingTypes[b.type]?.color ?? '#999999'
 
 <style scoped>
 .page {
-  position: fixed;
-  inset: 48px 0 0 0;
+  position: absolute; /* dans le shell festival (App.vue), sous la navbar principale */
+  inset: 0;
   overflow-y: auto;
-  background: #f4f5f7;
-  color: #222;
-  font-family: system-ui, sans-serif;
+  background: var(--fw-bg, #f4f5f7);
+  color: var(--fw-text, #222);
+  font-family: var(--fw-font, system-ui, sans-serif);
 }
-.content { max-width: 860px; margin: 0 auto; padding: 28px 24px 40px; }
-h1 { margin: 0 0 20px; font-size: 24px; }
+.content { box-sizing: border-box; width: 100%; max-width: 920px; margin: 0 auto; padding: 32px 24px 56px; } /* bloc centré dans la page */
+h1 { margin: 0 0 20px; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.05; text-transform: uppercase; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; }
-.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 100%; min-height: 104px; padding: 14px 10px; border-radius: 12px; }
-.tile strong { font-size: 30px; line-height: 1.1; }
-.tile .label { font-size: 13px; line-height: 1.25; }
-.tile .action { font-size: 12px; color: #6c757d; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 100%; min-height: 104px; padding: 14px 10px; border-radius: 0; }
+.tile strong { color: #fff; font-family: 'Marathon Shapiro', Impact, sans-serif; font-size: 34px; font-weight: 600; line-height: 1.1; }
+.tile:not(:disabled) strong { color: var(--accent); }
+.tile .label { color: #fff; font-family: var(--fw-font); font-size: 13px; line-height: 1.25; }
+.tile .action { font-size: 10px; color: var(--fw-muted, #6c757d); }
 .tile:not(:disabled):hover .action { color: inherit; text-decoration: underline; }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-.empty { margin: 0; color: #666; font-size: 13px; }
-.error { margin: 0 0 16px; padding: 8px 10px; border-radius: 6px; background: #f8d7da; color: #8a1c1c; font-size: 13px; }
+.empty { margin: 0; color: var(--fw-muted, #666); font-size: 13px; }
+.error { margin: 0 0 16px; padding: 8px 10px; border-radius: 0; background: var(--fw-error-bg, #f8d7da); color: var(--fw-error-text, #8a1c1c); font-size: 13px; }
 
 .rows { margin: 0; padding: 0; list-style: none; }
-.row { padding: 10px 0; border-bottom: 1px solid #eee; }
+.row { padding: 10px 0; border-bottom: 1px solid var(--fw-border, #eee); }
 .row:last-child { border-bottom: none; }
 .main { display: flex; align-items: center; gap: 10px; }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .name { font-weight: 600; }
-.type { flex: 1; font-size: 12px; color: #666; }
-.offer { margin: 4px 0 0 20px; font-size: 12px; color: #444; }
-.details { margin: 6px 0 8px 20px; font-size: 12px; line-height: 1.5; color: #444; }
+.type { flex: 1; font-size: 12px; color: var(--fw-muted, #666); }
+.offer { margin: 4px 0 0 20px; font-size: 12px; color: var(--fw-text-soft, #444); }
+.details { margin: 6px 0 8px 20px; font-size: 12px; line-height: 1.5; color: var(--fw-text-soft, #444); }
 .actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 </style>

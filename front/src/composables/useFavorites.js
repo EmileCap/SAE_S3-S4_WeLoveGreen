@@ -1,60 +1,52 @@
-import { computed, ref } from 'vue'
-import { buildingTypes } from '@/data/buildingTypes.js'
-import { programmeByDay } from '@/data/programme.js'
+import { computed, ref, watch } from 'vue'
+import { readFavorites, saveFavorites } from '@/services/festivalMapService.js'
+import { formatProgrammeDate, getProgramme } from '@/services/programmeService.js'
 import { useAuth } from './useAuth.js'
-import { useBuildings } from './useBuildings.js'
 
-// Les favoris du client : des créneaux de programme (un cœur sur la page de programmation d'une scène).
-// Clé d'un favori = "id du bâtiment/id du créneau". Gardés en mémoire seulement (perdus au rechargement).
-const { currentRole } = useAuth()
-const { visibleBuildings } = useBuildings()
+// Les favoris du client : des événements du programme (le cœur dans le détail d'un événement de la page Programme).
+// Un favori = l'id de l'événement dans db.json. Chaque client connecté a sa propre liste (voir festivalMapService.js).
+const { currentRole, session } = useAuth()
 
-const FAVORITES_STORAGE_KEY = 'welovegreen-festival-favorites'
+const events = getProgramme()
+const knownIds = new Set(events.map((event) => event.id))
 
-function readFavorites() {
-    if (typeof localStorage === 'undefined') return []
-    try {
-        const stored = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) ?? '[]')
-        return Array.isArray(stored) ? stored : []
-    } catch {
-        return []
-    }
-}
-
-const favorites = ref(readFavorites())
+const favorites = ref([])
+// La liste change avec l'utilisateur connecté (connexion, déconnexion, autre compte).
+// Un favori qui ne correspond à aucun événement du programme (ancien format) est ignoré.
+watch(
+    () => session.value?.id ?? null,
+    (id) => { favorites.value = readFavorites(id).filter((favorite) => knownIds.has(favorite)) },
+    { immediate: true },
+)
 
 // Seul le client a des favoris (le visiteur n'est pas connecté)
 const canFavorite = computed(() => currentRole.value === 'client')
 
-const keyOf = (buildingId, slotId) => `${buildingId}/${slotId}`
-const isFavorite = (buildingId, slotId) => favorites.value.includes(keyOf(buildingId, slotId))
+const isFavorite = (eventId) => favorites.value.includes(eventId)
 
-function toggleFavorite(buildingId, slotId) {
+function toggleFavorite(eventId) {
     if (!canFavorite.value) throw new Error('Connectez-vous en client pour ajouter des favoris.')
-    const key = keyOf(buildingId, slotId)
-    const i = favorites.value.indexOf(key)
-    if (i === -1) favorites.value.push(key)
+    const i = favorites.value.indexOf(eventId)
+    if (i === -1) favorites.value.push(eventId)
     else favorites.value.splice(i, 1)
-    try {
-        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites.value))
-    } catch {
-        // Les favoris restent disponibles en mémoire si le navigateur bloque le stockage.
-    }
+    saveFavorites(session.value?.id, favorites.value)
 }
 
-// Les créneaux favoris des scènes visibles, regroupés par jour (jour puis heure de début) :
-// [{ day, label, slots: [{ ...créneau, buildingId, buildingName }] }]
+// Les événements favoris regroupés par jour, dans l'ordre du programme : [{ date, label, events }]
 const favoriteDays = computed(() => {
-    const slots = []
-    for (const b of visibleBuildings.value) {
-        if (!buildingTypes[b.type]?.hasProgramme) continue
-        for (const slot of b.programme ?? []) {
-            if (isFavorite(b.id, slot.id)) slots.push({ ...slot, buildingId: b.id, buildingName: b.name })
+    const days = []
+    for (const event of events) {
+        if (!isFavorite(event.id)) continue
+        let day = days.at(-1)
+        if (day?.date !== event.date) {
+            day = { date: event.date, label: formatProgrammeDate(event.date), events: [] }
+            days.push(day)
         }
+        day.events.push(event)
     }
-    return programmeByDay(slots)
+    return days
 })
-const favoriteCount = computed(() => favoriteDays.value.reduce((n, day) => n + day.slots.length, 0))
+const favoriteCount = computed(() => favorites.value.length)
 
 export function useFavorites() {
     return { canFavorite, isFavorite, toggleFavorite, favoriteDays, favoriteCount }

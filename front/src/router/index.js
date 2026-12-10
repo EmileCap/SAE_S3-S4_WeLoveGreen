@@ -12,27 +12,25 @@ import ProgrammeView from '../views/ProgrammeView.vue'
 import PurchaseSuccessView from '../views/PurchaseSuccessView.vue'
 import { isRestaurantProvider } from '../services/mealOrderService'
 import { getPassPurchase } from '../services/passService'
-import { getSession } from '../services/sessionService'
+import { festivalRoleOf, getSession, homeRouteFor } from '../services/sessionService'
 
+// Les pages de la carte du festival, intégrées à l'application principale.
+// meta.festival : page affichée dans le shell de la carte (App.vue : navbar principale + plein écran, sans pied de page)
+// meta.roles    : rôles autorisés ('visiteur' = non connecté, 'client', 'prestataire', 'gestionnaire' = organisateur),
+//                 contrôlés par router.beforeEach plus bas
+// meta.parent   : sur une sous-page, la page « mère » dont l'entrée de la navbar reste soulignée
 const festivalRoutes = [
   {
     path: '/carte',
     name: 'carte',
     component: () => import('../views/public/MapView.vue'),
-    meta: { title: 'Carte', roles: ['visiteur', 'client', 'prestataire', 'gestionnaire'], order: 1, festival: true },
-  },
-  {
-    path: '/carte/programmation/:id',
-    name: 'programme-scene',
-    component: () => import('../views/public/SceneProgrammeView.vue'),
-    props: true,
-    meta: { title: 'Programme de la scène', roles: ['visiteur', 'client', 'prestataire', 'gestionnaire'], parent: 'carte', festival: true },
+    meta: { title: 'Carte', roles: ['visiteur', 'client', 'prestataire', 'gestionnaire'], festival: true },
   },
   {
     path: '/festival/ma-programmation',
     name: 'ma-programmation',
     component: () => import('../views/prestataire/MaProgrammationView.vue'),
-    meta: { title: 'Ma programmation', roles: ['prestataire'], order: 4, festival: true },
+    meta: { title: 'Ma programmation', roles: ['prestataire'], festival: true },
   },
   {
     path: '/festival/ma-programmation/:id',
@@ -45,7 +43,7 @@ const festivalRoutes = [
     path: '/festival/organisateur/programmation',
     name: 'administration',
     component: () => import('../views/admin/AdministrationView.vue'),
-    meta: { title: 'Programmation', roles: ['gestionnaire'], order: 3, festival: true },
+    meta: { title: 'Programmation', roles: ['gestionnaire'], festival: true },
   },
   {
     path: '/festival/organisateur/programmation/:id',
@@ -58,38 +56,39 @@ const festivalRoutes = [
     path: '/festival/contact',
     name: 'contact',
     component: () => import('../views/shared/ContactView.vue'),
-    meta: { title: 'Contact festival', roles: ['prestataire', 'gestionnaire'], order: 5, festival: true },
-  },
-  {
-    path: '/festival/plan/programmation',
-    name: 'festival-public-programmation',
-    component: () => import('../views/public/PlaceholderView.vue'),
-    meta: { title: 'Programmation', roles: ['visiteur', 'client'], order: 2, festival: true },
-  },
-  {
-    path: '/festival/programmation/:id',
-    name: 'festival-programme-scene',
-    component: () => import('../views/public/SceneProgrammeView.vue'),
-    props: true,
-    meta: { title: 'Programme de la scène', roles: ['visiteur', 'client', 'prestataire', 'gestionnaire'], parent: 'festival-public-programmation', festival: true },
+    meta: { title: 'Contact festival', roles: ['prestataire', 'gestionnaire'], festival: true },
   },
   {
     path: '/festival/mon-programme',
     name: 'mon-programme',
     component: () => import('../views/client/MonProgrammeView.vue'),
-    meta: { title: 'Mon programme du festival', roles: ['client'], order: 4, festival: true },
+    meta: { title: 'Mon programme du festival', roles: ['client'], festival: true },
+  },
+  // Anciennes adresses de l'espace carte : leurs pages « en construction » sont remplacées par les vraies pages de l'application
+  // Le programme d'une scène est maintenant la page Programme de l'application (filtrée sur le lieu de la scène)
+  {
+    path: '/festival/plan/programmation',
+    redirect: { name: 'programme' },
+  },
+  {
+    path: '/festival/programmation/:id',
+    redirect: { name: 'programme' },
+  },
+  {
+    path: '/carte/programmation/:id',
+    redirect: { name: 'programme' },
+  },
+  {
+    path: '/programme-scene/:id',
+    redirect: { name: 'programme' },
   },
   {
     path: '/festival/placeholders/billetterie',
-    name: 'billetterie',
-    component: () => import('../views/public/PlaceholderView.vue'),
-    meta: { title: 'Billetterie', roles: ['visiteur', 'gestionnaire'], order: 4, festival: true },
+    redirect: { name: 'pass-purchase' },
   },
   {
     path: '/festival/placeholders/mon-billet',
-    name: 'mon-billet',
-    component: () => import('../views/public/PlaceholderView.vue'),
-    meta: { title: 'Mon billet', roles: ['client'], order: 5, festival: true },
+    redirect: { name: 'my-reservations' },
   },
   {
     path: '/festival/carte/:pathMatch(.*)*',
@@ -98,10 +97,6 @@ const festivalRoutes = [
   {
     path: '/carte/:pathMatch(.*)*',
     redirect: { name: 'carte' },
-  },
-  {
-    path: '/programme-scene/:id',
-    redirect: (to) => ({ name: 'programme-scene', params: to.params }),
   },
 ]
 
@@ -187,7 +182,7 @@ export const router = createRouter({
       beforeEnter: () => {
         const user = getSession()
         if (!user) return { name: 'login' }
-        return user.role === 'prestataire' && isRestaurantProvider(user) ? true : { name: 'dashboard' }
+        return user.role === 'prestataire' && isRestaurantProvider(user) ? true : homeRouteFor(user)
       },
     },
     {
@@ -199,13 +194,17 @@ export const router = createRouter({
   ],
 })
 
+// Contrôle d'accès des pages de la carte : le rôle vient de la session (jamais d'un sélecteur).
+// Un utilisateur qui demande une page d'un autre rôle (en tapant l'adresse, par exemple) est renvoyé :
+//   - non connecté : vers la connexion, puis il revient sur la page demandée ;
+//   - connecté : vers l'accueil de son propre rôle.
+// Sans serveur, la session peut être modifiée dans le navigateur : ce contrôle garde l'interface cohérente,
+// il ne remplace pas une vérification côté serveur (voir festivalRoleOf).
 router.beforeEach((to) => {
-  const sessionRole = getSession()?.role
-  const role = sessionRole === 'organisateur' ? 'gestionnaire' : sessionRole === 'visiteur' ? 'client' : sessionRole ?? 'visiteur'
-  if (to.meta.roles && !to.meta.roles.includes(role)) {
-    return !sessionRole ? { name: 'login' } : { name: 'dashboard' }
-  }
-  return true
+  if (!to.meta.roles) return true
+  const user = getSession()
+  if (to.meta.roles.includes(festivalRoleOf(user))) return true
+  return user ? homeRouteFor(user) : { name: 'login', query: { redirectTo: to.fullPath } }
 })
 
 export default router

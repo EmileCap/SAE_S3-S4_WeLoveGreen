@@ -50,7 +50,7 @@ function onClick(event)
   if (placingId.value || props.ghost || isPlacementClick(event)) return
   event.stopPropagation() // un seul bâtiment est sélectionné, pas ceux derrière
   hoverClear()
-  select(props.building.id) // met en évidence et ouvre la fenêtre d'infos
+  select(props.building.id) // met en évidence et déplie ses infos dans la barre de filtres
 }
 </script>
 

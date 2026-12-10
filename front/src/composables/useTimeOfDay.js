@@ -1,13 +1,14 @@
 import { computed, ref } from 'vue'
+import { openingHour } from '@/data/festival.js'
 
-// Heure affichée : 10, 19 ou 22 (les trois boutons de TimeButtons.vue)
-const hour = ref(10)
+// Heure affichée : l'ouverture du festival (11h), 19h ou 22h (les trois boutons de TimeButtons.vue)
+const hour = ref(openingHour)
 
 // Ciel et lumières de chaque heure.
 // background = ciel | ambient = lumière douce partout | sun = soleil (ou lune la nuit)
 // sunPosition = [x, y, z] : x négatif = est (matin), x positif = ouest (soir)
 const skies = {
-    10: {
+    [openingHour]: {
         background: '#96d0ef',
         ambientColor: '#ffffff', ambientIntensity: 0.725,
         sunColor: '#fff5e1', sunIntensity: 1.775,
