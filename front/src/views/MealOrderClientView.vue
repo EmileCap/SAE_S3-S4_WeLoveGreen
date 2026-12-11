@@ -222,7 +222,7 @@ onUnmounted(() => {
       </div>
       <button v-if="user?.role === 'visiteur' && !selectedRestaurant" class="logout-button" type="button" @click="signOut">Déconnexion ↗</button>
       <RouterLink v-if="selectedRestaurant || invalidRestaurant" class="back-link" :to="{ name: 'client-meals' }">Tous les restaurants</RouterLink>
-      <RouterLink v-else-if="user?.role === 'visiteur'" class="back-link" :to="{ name: 'dashboard' }">Mon accueil</RouterLink>
+      <RouterLink v-else-if="user?.role === 'visiteur'" class="back-link" :to="{ name: 'home' }">Mon accueil</RouterLink>
     </header>
 
     <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>

@@ -78,7 +78,7 @@ onUnmounted(() => {
     <section v-if="!hasRestaurantActivity" class="empty-state">
       <h2>Gestion de commandes indisponible</h2>
       <p>Cette fonctionnalité est réservée aux prestataires ayant une activité de restauration.</p>
-      <RouterLink :to="{ name: 'dashboard' }">Retour à mon espace</RouterLink>
+      <RouterLink :to="{ name: 'home' }">Retour à mon accueil</RouterLink>
     </section>
 
     <section v-else-if="!orders.length" class="empty-state" aria-live="polite">

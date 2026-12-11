@@ -1,9 +1,32 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PublicNavbar from '../components/PublicNavbar.vue'
+import MainNavbar from '../components/layout/MainNavbar.vue'
+import { useAuth } from '@/composables/useAuth.js'
+import { festivalRoleOf } from '../services/sessionService'
 
 const router = useRouter()
+const { session } = useAuth()
+
+const isLoggedIn = computed(() => Boolean(session.value))
+const role = computed(() => festivalRoleOf(session.value))
+const roleLabel = computed(
+  () => ({ client: 'Client', prestataire: 'Prestataire', gestionnaire: 'Admin' })[role.value] ?? 'Utilisateur',
+)
+const displayName = computed(() => {
+  if (role.value === 'prestataire') return session.value?.prestataire?.nom || session.value?.login || ''
+  return session.value?.login || ''
+})
+const destination = computed(() => {
+  if (role.value === 'prestataire') {
+    return { route: { name: 'ma-programmation' }, label: 'Voir ma programmation' }
+  }
+  if (role.value === 'gestionnaire') {
+    return { route: { name: 'administration' }, label: 'Voir la programmation' }
+  }
+  return { route: { name: 'programme' }, label: 'Découvrir le programme' }
+})
+
 const resetError = ref('')
 
 function resetSiteData() {
@@ -24,10 +47,26 @@ function resetSiteData() {
 </script>
 
 <template>
-  <main class="home">
-    <PublicNavbar active-page="Accueil" />
+  <main class="home" :class="isLoggedIn ? `account-${session?.role}` : null">
+    <MainNavbar />
 
-    <section class="home-hero">
+    <section v-if="isLoggedIn" class="account-hero" aria-live="polite">
+      <div class="account-brand">
+        <span class="account-logo">W</span>
+        <span>WE LOVE GREEN</span>
+      </div>
+      <p class="account-eyebrow">ESPACE PERSONNEL · {{ roleLabel }}</p>
+      <h1 class="account-title">Bonjour {{ displayName }}<span>.</span></h1>
+      <RouterLink class="account-link" :to="destination.route">
+        {{ destination.label }} <span aria-hidden="true">↗</span>
+      </RouterLink>
+      <button class="reset-button" type="button" @click="resetSiteData">
+        Réinitialiser les données de démonstration <span aria-hidden="true">↻</span>
+      </button>
+      <p v-if="resetError" class="reset-error" role="alert">{{ resetError }}</p>
+    </section>
+
+    <section v-else class="home-hero">
       <p class="eyebrow">10 — 12 JUILLET 2026 · PARIS</p>
       <h1>WE LOVE<br /><span>GREEN.</span></h1>
       <RouterLink class="programme-link" :to="{ name: 'programme' }">
@@ -43,10 +82,23 @@ function resetSiteData() {
 
 <style scoped>
 .home {
+  --accent: #c0fe04;
   min-height: 100vh;
   padding: 0 clamp(20px, 5vw, 76px);
   color: #fff;
   background: #000;
+}
+
+.account-visiteur {
+  --accent: #ff6947;
+}
+
+.account-prestataire {
+  --accent: #60e2c2;
+}
+
+.account-organisateur {
+  --accent: #c0fe04;
 }
 
 .home-hero {
@@ -97,6 +149,82 @@ function resetSiteData() {
   font-size: 18px;
 }
 
+.account-hero {
+  display: flex;
+  min-height: min(720px, calc(100vh - 85px));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.account-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  color: #fff;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.account-logo {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: 'Marathon Shapiro', Impact, sans-serif;
+  font-size: 19px;
+}
+
+.account-eyebrow {
+  margin: 0 0 20px;
+  color: #999;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.account-title {
+  max-width: 100%;
+  margin: 0;
+  color: var(--accent);
+  font-family: 'Marathon Shapiro', Impact, sans-serif;
+  font-size: clamp(32px, 7vw, 84px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.account-title span {
+  color: #fff;
+}
+
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 34px;
+  border: 1px solid var(--accent);
+  padding: 14px 18px;
+  color: var(--accent);
+  background: transparent;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 11px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.account-link:hover {
+  color: #000;
+  background: var(--accent);
+}
+
 .reset-button {
   margin-top: 24px;
   padding: 8px 0;
@@ -111,14 +239,18 @@ function resetSiteData() {
   transition: color 150ms ease;
 }
 
+.account-hero .reset-button {
+  margin-top: 42px;
+}
+
 .reset-button:hover,
 .reset-button:focus-visible {
-  color: #c0fe04;
+  color: var(--accent);
 }
 
 .reset-button span {
   margin-left: 5px;
-  color: #c0fe04;
+  color: var(--accent);
   font-size: 14px;
 }
 

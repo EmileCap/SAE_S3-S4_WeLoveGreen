@@ -22,6 +22,7 @@ const staffActive = computed(
   () => staffItems.value.find((item) => item.to && (item.to.name === route.name || item.to.name === route.meta.parent))?.label ?? '',
 )
 const publicActive = computed(() => {
+  if (route.name === 'home') return 'Accueil'
   if (route.name === 'mon-programme') return 'Mon programme'
   if (route.name === 'programme') return 'Programme'
   return route.name === 'carte' || route.meta.parent === 'carte' ? 'Carte du festival' : ''

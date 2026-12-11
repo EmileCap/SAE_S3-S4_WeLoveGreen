@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import DashboardView from '../views/DashboardView.vue'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import MealOrderClientView from '../views/MealOrderClientView.vue'
@@ -171,12 +170,6 @@ export const router = createRouter({
         if (!user) return { name: 'login' }
         return user.role === 'prestataire' && isRestaurantProvider(user) ? true : homeRouteFor(user)
       },
-    },
-    {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: DashboardView,
-      beforeEnter: () => (getSession() ? true : { name: 'login' }),
     },
   ],
 })

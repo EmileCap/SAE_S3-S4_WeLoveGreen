@@ -11,7 +11,7 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 const router = useRouter()
-const logoDestination = computed(() => ({ name: 'dashboard' }))
+const logoDestination = computed(() => ({ name: 'home' }))
 
 function navigate(item) {
   if (item.to) {
