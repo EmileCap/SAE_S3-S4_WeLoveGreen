@@ -1,11 +1,12 @@
 import { buildingTypes } from '@/data/buildingTypes.js'
 import { getProviderName } from '@/services/providerService.js'
+import { prestataireProfilePhoto } from '@/utils/images.js'
 
 // Les prestataires de la carte : 'presta-N' est le prestataire N de db.json (table Prestataire),
 // c'est ce qui relie un compte prestataire à ses bâtiments (voir useAuth.userId).
 // Leur nom vient de db.json ; ici ne restent que ce que db.json ne donne pas :
 // leur photo de profil (« data:image/... » ou adresse ; null = pas de photo, la page Contact montre une silhouette).
-// Aucun prestataire n'a encore de photo : { 'presta-3': { photo: 'data:image/...' } }
+// Sans photo ici, celle du dossier data/images/prestataires/<nom-du-prestataire>/profil.jpg est utilisée : { 'presta-3': { photo: 'data:image/...' } }
 const prestataires = {}
 
 const providerIdOf = (id) => {
@@ -29,4 +30,4 @@ export const ownersLabel = (building) => ownersOf(building).map(prestataireName)
 export const ownersTitle = (building) => (buildingTypes[building?.type]?.hasProgramme ? 'Artistes' : 'Prestataire')
 
 // La photo d'un prestataire, ou null s'il n'en a pas
-export const prestatairePhoto = (id) => prestataires[id]?.photo ?? null
+export const prestatairePhoto = (id) => prestataires[id]?.photo ?? prestataireProfilePhoto(prestataireName(id))

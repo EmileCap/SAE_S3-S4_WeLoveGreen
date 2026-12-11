@@ -15,7 +15,8 @@
 // Le programme d'une scène n'est pas ici : c'est celui du festival (db.json, services/programmeService.js), relié à la scène par
 // son emplacement (emplacementOfBuilding dans services/festivalMapService.js).
 // feedback : retour du gestionnaire { message, remarks: { rubrique: texte } } ; absent = aucun retour
-import { getProviderDishes } from '@/services/providerService.js'
+import { getProviderDishes, getProviderName } from '@/services/providerService.js'
+import { dishPhoto } from '@/utils/images.js'
 
 const MENU_CATEGORY_BY_LABEL = {
     'Entrées': 'entree',
@@ -37,7 +38,7 @@ const menuForProvider = (providerId) => getProviderDishes(providerId)
         diet: dish.regime ?? null,
         allergens: dish.allergenes ?? [],
         origin: '',
-        photo: '',
+        photo: dishPhoto(getProviderName(providerId), dish.nom) ?? '', // data/images/prestataires/<prestataire>/plats/<plat>.jpg
     }))
 
 export const buildingsData = [

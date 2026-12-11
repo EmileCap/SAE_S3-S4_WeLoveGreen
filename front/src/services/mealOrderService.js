@@ -1,4 +1,5 @@
 import database from '../../data/db.json'
+import { dishPhoto } from '../utils/images.js'
 
 const STORAGE_KEY = 'welovegreen-meal-orders'
 const ORDER_STATUSES = ['en_attente', 'en_preparation', 'prete', 'recuperee', 'annulee']
@@ -85,7 +86,7 @@ export function getRestaurantMenu(providerId) {
           allergens: meal.allergenes ?? [],
           diet: meal.regime ?? null,
           origin: meal.provenance ?? '',
-          photo: meal.photo ?? '',
+          photo: meal.photo || dishPhoto(provider.Nom_Prestataire, meal.nom) || '', // data/images/prestataires/<prestataire>/plats/<plat>.jpg
           prestataire: provider.Nom_Prestataire,
         })),
     })),

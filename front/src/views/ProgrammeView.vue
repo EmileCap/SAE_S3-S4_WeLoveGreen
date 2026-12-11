@@ -20,6 +20,8 @@ const { canFavorite, isFavorite, toggleFavorite } = useFavorites()
 const { highlight } = useSelection()
 
 const events = ref(getProgramme())
+// L'image d'un événement (data/images/evenements) remplace l'aplat de couleur ; sans image, la couleur reste
+const imageStyle = (image) => (image ? { backgroundImage: `url("${image}")` } : null)
 const places = getProgrammeLocations()
 const selectedDate = ref('all')
 const selectedEvent = ref(null)
@@ -146,7 +148,7 @@ function closeEvent() {
             :aria-label="`Détails : ${event.title}`"
             @click="openEvent(event)"
           >
-            <div class="card-art" :class="`event-color-${(event.id % 5) + 1}`">
+            <div class="card-art" :class="[`event-color-${(event.id % 5) + 1}`, { 'has-image': event.image }]" :style="imageStyle(event.image)">
               <span class="art-index">{{ String(event.id).padStart(2, '0') }}</span>
               <span class="art-type">{{ event.type }}</span>
               <span class="card-arrow" aria-hidden="true">↗</span>
@@ -173,7 +175,7 @@ function closeEvent() {
           :aria-labelledby="`event-title-${selectedEvent.id}`"
         >
           <button class="modal-close" type="button" aria-label="Fermer les détails" @click="closeEvent">×</button>
-          <div class="modal-image" :class="`event-color-${(selectedEvent.id % 5) + 1}`">
+          <div class="modal-image" :class="[`event-color-${(selectedEvent.id % 5) + 1}`, { 'has-image': selectedEvent.image }]" :style="imageStyle(selectedEvent.image)">
             <span class="art-type">{{ selectedEvent.type }}</span>
           </div>
           <div class="modal-content">
@@ -381,6 +383,21 @@ function closeEvent() {
   overflow: hidden;
   padding: 16px;
   background: #587338;
+}
+
+/* Avec une image : elle remplit la zone, un dégradé sombre garde lisibles le numéro, le type et la flèche */
+.card-art.has-image,
+.modal-image.has-image {
+  background-position: center;
+  background-size: cover;
+}
+
+.card-art.has-image::before,
+.modal-image.has-image::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 70%), rgb(0 0 0 / 5%) 65%);
+  content: '';
 }
 
 .event-color-1 {

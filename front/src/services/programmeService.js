@@ -1,4 +1,5 @@
 import database from '../../data/db.json'
+import { eventImage } from '../utils/images.js'
 
 function mapApiEvent(event) {
   return {
@@ -35,7 +36,7 @@ function mapLocalEvent(event) {
     zone: location?.Zone_Emplacement ?? null,
     emplacementId: location?.Id_Emplacement ?? null,
     capacity: event.capacite_evenement ?? null,
-    image: event.image_evenement ?? null,
+    image: eventImage(event.image_evenement), // data/images/evenements/<nom>.jpg, null s'il n'y est pas
   }
 }
 
