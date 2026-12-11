@@ -54,8 +54,9 @@ function signOut() {
 
 <style scoped>
 /* Même navbar que celle du site (PublicNavbar.vue) : mêmes proportions, mêmes liens, même bouton ; seule la couleur d'accent
-   change selon le rôle (vert pour l'organisateur, turquoise pour le prestataire). */
+   change selon le rôle (rouge pour l'organisateur, corail pour le prestataire). */
 .navbar {
+  --accent: #dc143c;
   display: flex;
   min-height: 84px;
   align-items: center;
@@ -77,7 +78,7 @@ function signOut() {
 }
 
 .navbar-prestataire {
-  --accent: #60e2c2;
+  --accent: #ff6947;
 }
 
 .logo-mark {
