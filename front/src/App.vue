@@ -89,7 +89,7 @@ input {
 
 /* Shell des pages de la carte : la navbar principale en haut, le reste de l'écran pour la page (carte 3D, Ma programmation, Contact…).
    Il porte aussi le thème sombre du site, que les pages et les panneaux de la carte reprennent (variables --fw-*) :
-   couleur d'accent par rôle comme dans le reste de l'application (organisateur : vert, prestataire : turquoise, client : corail). */
+   couleur d'accent par rôle comme dans le reste de l'application (client : vert, prestataire : corail, organisateur : rouge). */
 .festival-shell {
   --accent: #c0fe04;
   --fw-font: Shapiro, Arial, sans-serif;
@@ -124,11 +124,15 @@ input {
 }
 
 .festival-shell-prestataire {
-  --accent: #60e2c2;
+  --accent: #ff6947;
 }
 
 .festival-shell-client {
-  --accent: #ff6947;
+  --accent: #c0fe04;
+}
+
+.festival-shell-gestionnaire {
+  --accent: #dc143c;
 }
 
 /* Typographie du site : Marathon Shapiro pour les titres, PP Fraktion Mono pour les petits libellés, Shapiro pour le reste.

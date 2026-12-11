@@ -5,7 +5,13 @@ const { role } = useAuth()
 </script>
 
 <template>
-  <footer class="site-footer" :class="{ 'site-footer-prestataire': role === 'prestataire' }">
+  <footer
+    class="site-footer"
+    :class="{
+      'site-footer-prestataire': role === 'prestataire',
+      'site-footer-gestionnaire': role === 'gestionnaire',
+    }"
+  >
     <div class="footer-main">
       <div class="footer-brand">
         <span class="brand">WE LOVE GREEN</span>
@@ -55,7 +61,11 @@ const { role } = useAuth()
 }
 
 .site-footer-prestataire {
-  --accent: #60e2c2;
+  --accent: #ff6947;
+}
+
+.site-footer-gestionnaire {
+  --accent: #dc143c;
 }
 
 .footer-main {

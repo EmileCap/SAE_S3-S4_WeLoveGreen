@@ -183,7 +183,7 @@ onBeforeUnmount(closeInfo)
 </template>
 
 <style scoped>
-/* Client : les filtres de la carte gardent l'accent vert citron du site, pas le corail de l'espace client. */
+/* Client : les filtres de la carte reprennent l'accent vert citron du site. */
 .festival-shell-client .burger,
 .festival-shell-client .sidebar {
   --accent: #c0fe04;

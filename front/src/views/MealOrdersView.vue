@@ -169,7 +169,7 @@ onUnmounted(() => {
 
 .eyebrow {
   margin: 0;
-  color: #60e2c2;
+  color: #ff6947;
   font-size: 10px;
 }
 
@@ -182,7 +182,7 @@ h1 {
 }
 
 h1 span {
-  color: #60e2c2;
+  color: #ff6947;
 }
 
 .intro {
@@ -193,9 +193,9 @@ h1 span {
 
 .logout-button,
 .advance-button {
-  border: 1px solid #60e2c2;
+  border: 1px solid #ff6947;
   padding: 12px 16px;
-  color: #60e2c2;
+  color: #ff6947;
   background: transparent;
   cursor: pointer;
   font-size: 11px;
@@ -212,7 +212,7 @@ h1 span {
 }
 
 .queue-summary strong {
-  color: #60e2c2;
+  color: #ff6947;
   font-family: 'Marathon Shapiro', Impact, sans-serif;
   font-size: 30px;
 }
@@ -263,7 +263,7 @@ h1 span {
 }
 
 .item-quantity {
-  color: #60e2c2;
+  color: #ff6947;
   font-family: 'PP Fraktion Mono', 'Courier New', monospace;
   font-size: 11px;
 }
@@ -297,7 +297,7 @@ h1 span {
 }
 
 .order-total strong {
-  color: #60e2c2;
+  color: #ff6947;
   font-family: 'PP Fraktion Mono', 'Courier New', monospace;
   font-size: 17px;
   letter-spacing: 0;
@@ -308,8 +308,8 @@ h1 span {
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid #60e2c2;
-  color: #60e2c2;
+  border: 1px solid #ff6947;
+  color: #ff6947;
   font-size: 12px;
 }
 
@@ -350,7 +350,7 @@ h1 span {
 }
 
 .status-prete {
-  color: #60e2c2;
+  color: #ff6947;
 }
 
 .advance-button {
@@ -361,11 +361,11 @@ h1 span {
 
 .advance-button:hover {
   color: #000;
-  background: #60e2c2;
+  background: #ff6947;
 }
 
 .done-label {
-  color: #60e2c2;
+  color: #ff6947;
   font-size: 11px;
 }
 
@@ -382,9 +382,9 @@ h1 span {
   width: 58px;
   height: 58px;
   place-items: center;
-  border: 1px solid #60e2c2;
+  border: 1px solid #ff6947;
   border-radius: 50%;
-  color: #60e2c2;
+  color: #ff6947;
   font-size: 24px;
 }
 
@@ -401,7 +401,7 @@ h1 span {
 
 .empty-state a {
   margin-top: 14px;
-  color: #60e2c2;
+  color: #ff6947;
 }
 
 .error-message {

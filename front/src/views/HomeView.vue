@@ -90,15 +90,15 @@ function resetSiteData() {
 }
 
 .account-visiteur {
-  --accent: #ff6947;
+  --accent: #c0fe04;
 }
 
 .account-prestataire {
-  --accent: #60e2c2;
+  --accent: #ff6947;
 }
 
 .account-organisateur {
-  --accent: #c0fe04;
+  --accent: #dc143c;
 }
 
 .home-hero {
