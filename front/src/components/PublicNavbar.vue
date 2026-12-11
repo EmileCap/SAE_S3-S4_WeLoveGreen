@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth.js'
+import { clearSession } from '../services/sessionService'
 
 const props = defineProps({
   activePage: {
@@ -22,6 +23,11 @@ function openMyProgramme() {
   }
 
   router.push({ name: 'login', query: { redirectTo: '/festival/mon-programme' } })
+}
+
+function signOut() {
+  clearSession()
+  router.push({ name: 'home' })
 }
 </script>
 
@@ -60,14 +66,6 @@ function openMyProgramme() {
       >
         Acheter un pass
       </RouterLink>
-      <RouterLink
-        v-if="isClient"
-        class="nav-link"
-        :class="{ active: props.activePage === 'Mes réservations' }"
-        :to="{ name: 'my-reservations' }"
-      >
-        Mes réservations
-      </RouterLink>
       <button
         v-if="isClient"
         class="nav-link"
@@ -77,12 +75,29 @@ function openMyProgramme() {
       >
         Mon programme
       </button>
+      <RouterLink
+          v-if="isClient"
+          class="nav-link"
+          :class="{ active: props.activePage === 'Mes réservations' }"
+          :to="{ name: 'my-reservations' }"
+      >
+        Mes réservations
+      </RouterLink>
     </nav>
 
     <div class="account-actions">
       <RouterLink v-if="isClient" class="login-button" to="/client/programme">Mon espace</RouterLink>
       <RouterLink v-else class="login-button" to="/login">Se connecter</RouterLink>
       <button
+        v-if="isClient"
+        class="signup-button logout-button"
+        type="button"
+        @click="signOut"
+      >
+        Déconnexion
+      </button>
+      <button
+        v-else
         class="signup-button"
         type="button"
         disabled
@@ -188,6 +203,15 @@ function openMyProgramme() {
 .signup-button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+.logout-button {
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  color: #000;
+  background: #c0fe04;
 }
 
 @media (max-width: 900px) {
