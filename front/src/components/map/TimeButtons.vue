@@ -30,6 +30,12 @@ function setHour(h) {
 </template>
 
 <style scoped>
+/* Client : survol et heure sélectionnée en vert citron, comme les filtres de la carte. */
+.festival-shell-client .time
+{
+  --accent: #c0fe04;
+}
+
 .time
 {
   position: absolute; /* dans la scène (MapView) : centré sur la carte, pas sur la fenêtre */
