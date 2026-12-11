@@ -11,6 +11,8 @@ import {
 import { useStaffNavItems } from '../composables/useStaffNavItems.js'
 import { getSession } from '../services/sessionService'
 
+const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
 const user = getSession()
 const orders = ref([])
 const errorMessage = ref('')
@@ -87,34 +89,50 @@ onUnmounted(() => {
 
     <section v-else class="order-list" aria-label="Commandes à traiter">
       <article v-for="order in orders" :key="order.id" class="order-card">
-        <div class="queue-number">{{ order.statut === 'prete' ? '✓' : String(order.position).padStart(2, '0') }}</div>
-        <div class="order-main">
-          <p class="order-meta">COMMANDE · {{ order.client?.login ?? 'Client' }}</p>
-          <h2>{{ order.plat?.nom ?? 'Plat' }}</h2>
-          <p class="order-time">Réservée à {{ new Date(order.creeLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }}</p>
+        <div class="order-top">
+          <div class="queue-number">{{ order.statut === 'prete' ? '✓' : String(order.position).padStart(2, '0') }}</div>
+          <div class="order-main">
+            <p class="order-meta">COMMANDE · {{ order.client?.login ?? 'Client' }}</p>
+            <h2>Commande de {{ order.nombreArticles }} article{{ order.nombreArticles === 1 ? '' : 's' }}</h2>
+            <p class="order-time">Réservée à {{ new Date(order.creeLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }}</p>
+          </div>
+          <div class="order-status" :class="`status-${order.statut}`">
+            <span class="status-dot"></span>
+            {{ getMealOrderStatusLabel(order.statut) }}
+          </div>
+          <button
+            v-if="order.peutAvancer"
+            class="advance-button"
+            type="button"
+            @click="advance(order)"
+          >
+            {{ order.statut === 'en_attente' ? 'Commencer' : 'Marquer prête' }}
+            <span aria-hidden="true">↗</span>
+          </button>
+          <button
+            v-else-if="order.peutValiderRecuperation"
+            class="advance-button"
+            type="button"
+            @click="validateCollection(order)"
+          >
+            Valider la récupération ✓
+          </button>
+          <span v-else class="done-label">Commande terminée</span>
         </div>
-        <div class="order-status" :class="`status-${order.statut}`">
-          <span class="status-dot"></span>
-          {{ getMealOrderStatusLabel(order.statut) }}
-        </div>
-        <button
-          v-if="order.peutAvancer"
-          class="advance-button"
-          type="button"
-          @click="advance(order)"
-        >
-          {{ order.statut === 'en_attente' ? 'Commencer' : 'Marquer prête' }}
-          <span aria-hidden="true">↗</span>
-        </button>
-        <button
-          v-else-if="order.peutValiderRecuperation"
-          class="advance-button"
-          type="button"
-          @click="validateCollection(order)"
-        >
-          Valider la récupération ✓
-        </button>
-        <span v-else class="done-label">Commande terminée</span>
+
+        <ul class="order-items">
+          <li v-for="item in order.items" :key="item.platId">
+            <span class="item-quantity">{{ item.quantite }} ×</span>
+            <span class="item-name">{{ item.nom }}</span>
+            <span class="item-unit">{{ euro.format(item.prixUnitaire) }}</span>
+            <strong class="item-total">{{ euro.format(item.total) }}</strong>
+          </li>
+        </ul>
+
+        <footer class="order-total">
+          <span>Total · paiement sur place</span>
+          <strong>{{ euro.format(order.total) }}</strong>
+        </footer>
       </article>
     </section>
 
@@ -211,13 +229,78 @@ h1 span {
 }
 
 .order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid #303030;
+  padding: 21px;
+  background: #101010;
+}
+
+.order-top {
   display: grid;
   grid-template-columns: 58px minmax(180px, 1fr) minmax(140px, auto) auto;
   align-items: center;
   gap: 22px;
-  border: 1px solid #303030;
-  padding: 21px;
-  background: #101010;
+}
+
+.order-items {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #262626;
+  list-style: none;
+}
+
+.order-items li {
+  display: grid;
+  grid-template-columns: 36px 1fr auto 88px;
+  gap: 12px;
+  align-items: baseline;
+  color: #ccc;
+  font-size: 13px;
+}
+
+.item-quantity {
+  color: #60e2c2;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 11px;
+}
+
+.item-unit {
+  color: #777;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.item-total {
+  color: #fff;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.order-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #262626;
+  color: #999;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.order-total strong {
+  color: #60e2c2;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 17px;
+  letter-spacing: 0;
 }
 
 .queue-number {
@@ -340,7 +423,7 @@ h1 span {
     padding-top: 44px;
   }
 
-  .order-card {
+  .order-top {
     grid-template-columns: 48px 1fr;
     gap: 15px;
   }
@@ -350,6 +433,18 @@ h1 span {
   .done-label {
     grid-column: 2;
     justify-self: start;
+  }
+
+  .order-items li {
+    grid-template-columns: 32px 1fr auto;
+  }
+
+  .item-unit {
+    display: none;
+  }
+
+  .item-total {
+    grid-column: 3;
   }
 }
 </style>

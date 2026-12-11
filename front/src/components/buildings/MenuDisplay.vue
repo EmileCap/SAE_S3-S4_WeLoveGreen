@@ -11,9 +11,9 @@ const props = defineProps({
   hideTitle: { type: Boolean, default: false },
   matchIds: { type: Array, default: () => [] }, // plats qui correspondent aux filtres de la carte : mis en avant
   reserveable: { type: Boolean, default: false },
-  reservedIds: { type: Array, default: () => [] },
+  cartQuantities: { type: Object, default: () => ({}) }, // { [platId]: quantité déjà dans le panier }
   isSubmitting: { type: [Number, String], default: null },
-  reserveLabel: { type: String, default: 'Réserver ce plat' },
+  reserveLabel: { type: String, default: 'Ajouter au panier' },
 })
 const emit = defineEmits(['reserve'])
 
@@ -58,11 +58,11 @@ const allergenText = (dish) =>
             v-if="reserveable"
             class="reserve-button"
             type="button"
-            :disabled="isSubmitting === dish.id || reservedIds.includes(dish.id)"
+            :disabled="isSubmitting === dish.id"
             @click="emit('reserve', dish)"
           >
-            <template v-if="reservedIds.includes(dish.id)">Déjà dans votre file</template>
-            <template v-else>{{ isSubmitting === dish.id ? 'Réservation…' : reserveLabel }}</template>
+            <template v-if="cartQuantities[dish.id]">Dans le panier ({{ cartQuantities[dish.id] }}) · Ajouter</template>
+            <template v-else>{{ isSubmitting === dish.id ? 'Ajout…' : reserveLabel }}</template>
             <span aria-hidden="true">↗</span>
           </button>
         </li>
