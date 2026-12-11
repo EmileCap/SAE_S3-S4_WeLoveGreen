@@ -94,7 +94,7 @@ function signOut() {
         type="button"
         @click="signOut"
       >
-        Déconnexion
+        Déconnexion <span aria-hidden="true">↗</span>
       </button>
       <button
         v-else
@@ -207,6 +207,10 @@ function signOut() {
 
 .logout-button {
   cursor: pointer;
+}
+
+.logout-button span {
+  margin-left: 8px;
 }
 
 .logout-button:hover {

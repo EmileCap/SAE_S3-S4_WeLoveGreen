@@ -1,26 +1,18 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import PublicNavbar from '../components/PublicNavbar.vue'
 import { getProgramme } from '../services/programmeService'
-import { clearSession, getSession } from '../services/sessionService'
+import { getSession } from '../services/sessionService'
 
-const router = useRouter()
 const user = getSession()
 const events = getProgramme()
 const activePage = ref('Mon espace')
 const message = computed(() => `${activePage.value} - Client FONCTIONNE`)
-
-function signOut() {
-  clearSession()
-  router.push({ name: 'home' })
-}
 </script>
 
 <template>
   <main class="client-dashboard">
     <PublicNavbar :active-page="activePage" />
-    <button class="logout-button" type="button" @click="signOut">Déconnexion <span>↗</span></button>
     <section class="client-content" aria-live="polite">
       <p class="eyebrow">ESPACE PERSONNEL · CLIENT</p>
       <h1>{{ message }}</h1>
@@ -50,22 +42,6 @@ function signOut() {
   padding: 0 clamp(20px, 5vw, 76px);
   color: #fff;
   background: #000;
-}
-
-.logout-button {
-  align-self: flex-end;
-  margin-top: 18px;
-  border: 1px solid #555;
-  padding: 11px 13px;
-  color: #fff;
-  background: transparent;
-  cursor: pointer;
-  font-size: 11px;
-}
-
-.logout-button span {
-  margin-left: 10px;
-  color: #c0fe04;
 }
 
 .client-content {
