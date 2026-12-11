@@ -11,11 +11,7 @@ const props = defineProps({
 
 const emit = defineEmits(['select'])
 const router = useRouter()
-const logoDestination = computed(() => {
-  if (props.roleLabel === 'Prestataire') return { name: 'ma-programmation' }
-  if (props.roleLabel === 'Admin') return { name: 'administration' }
-  return { name: 'home' }
-})
+const logoDestination = computed(() => ({ name: 'home' }))
 
 function navigate(item) {
   if (item.to) {

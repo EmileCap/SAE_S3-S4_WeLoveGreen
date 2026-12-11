@@ -5,7 +5,7 @@ import { useBuildings } from './useBuildings.js'
 import { useDiscussions } from './useDiscussions.js'
 
 // Les entrées de la navbar principale (AccountNavbar) pour un prestataire ou l'organisateur : UNE seule définition,
-// utilisée par la carte et ses pages (MainNavbar), par DashboardView et par la page Commandes.
+// utilisée par la carte et ses pages (MainNavbar), par la page d'accueil et par la page Commandes.
 // Chaque entrée : { label, to, badge?, badgeLabel? } ; sans `to`, l'entrée n'a pas encore de page (« Statistiques »).
 //
 // Les pastilles (un chiffre rouge) :
@@ -29,6 +29,7 @@ export function useStaffNavItems() {
 
     if (role.value === 'prestataire') {
       return [
+        { label: 'Accueil', to: { name: 'home' } },
         ...(isRestaurantProvider(session.value) ? [{ label: 'Commandes', to: { name: 'provider-meals' } }] : []),
         {
           label: 'Ma programmation',
@@ -44,6 +45,7 @@ export function useStaffNavItems() {
 
     if (role.value === 'gestionnaire') {
       return [
+        { label: 'Accueil', to: { name: 'home' } },
         {
           label: 'Programmation',
           to: { name: 'administration' },

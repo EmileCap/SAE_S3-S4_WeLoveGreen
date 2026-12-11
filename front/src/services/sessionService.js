@@ -50,12 +50,9 @@ export function festivalRoleOf(user) {
   return user.role
 }
 
-// La page d'accueil de l'utilisateur connecté (où l'on l'envoie après connexion ou quand il demande une page qui n'est pas pour son rôle)
-export function homeRouteFor(user) {
-  const role = festivalRoleOf(user)
-  if (role === 'gestionnaire') return { name: 'administration' }
-  if (role === 'prestataire') return { name: 'ma-programmation' }
-  if (role === 'client') return { name: 'client-dashboard' }
+// La page d'accueil du site est aussi celle de l'utilisateur connecté.
+// Son contenu et ses liens dépendent du rôle ; sans session, elle affiche l'accueil public.
+export function homeRouteFor() {
   return { name: 'home' }
 }
 
