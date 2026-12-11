@@ -1,11 +1,3 @@
-/* Étiquettes : une information, pas une action (le type d'un bâtiment, le statut d'une demande, « Organisation »).
-   Elles ont la forme d'un petit bouton (même contour, mêmes coins, même taille) mais restent à plat :
-   fond teinté, pas de survol, curseur normal. Avec leur couleur, on les distingue d'un bouton cliquable
-   (fond blanc, contour gris foncé, réaction au survol).
-
-   Usage :  class="tag"                              (gris)
-            class="tag tag-sm"                       (petite)
-            class="tag" style="--tag: #198754"       (autre couleur : on ne change que --tag) */
 
 .tag
 {

@@ -1,13 +1,3 @@
-/* Boutons : un style sobre, inspiré de Bootstrap (sans la bibliothèque).
-   Tout bouton ou lien d'action est un vrai bouton visible : fond blanc, contour gris bien marqué, texte sombre.
-   Le plein (fond de couleur) est réservé à l'action principale d'une page : on ajoute alors « btn-solid ».
-   Seul le rouge garde une couleur (btn-danger) : il signale une action qui supprime, refuse ou retire.
-
-   Usage :  class="btn"                       (gris sobre : le bouton de base, à utiliser partout)
-            class="btn btn-success btn-solid" (l'action principale de la page : fond plein ; aussi btn-primary, btn-warning, btn-dark)
-            class="btn btn-outline-danger"    (action qui supprime ou refuse ; btn-danger = même chose, fond un peu teinté)
-   Options : btn-sm = petit bouton | active = bouton « enfoncé » (filtre actif, rôle courant…)
-   Marche sur <button> comme sur <a> / <RouterLink>. Un bouton désactivé (disabled) est grisé et ne réagit plus. */
 
 .btn
 {
