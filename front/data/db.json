@@ -117,6 +117,13 @@
       "Login_Utilisateur": "client3",
       "Passwoard_Utilisateur": "client",
       "Email_Utilisateur": "client3@example.com"
+    },
+    {
+      "Id_Type_Utilisateur": 3,
+      "Id_Utilisateur": 18,
+      "Login_Utilisateur": "yanis",
+      "Passwoard_Utilisateur": "yanis",
+      "Email_Utilisateur": "yanis@example.com"
     }
   ],
 
