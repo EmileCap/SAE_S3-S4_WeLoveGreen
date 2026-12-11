@@ -220,9 +220,8 @@ onUnmounted(() => {
         <h1 v-else>Nos restaurants<span>.</span></h1>
         <p class="intro">{{ invalidRestaurant ? 'Ce restaurant est introuvable ou ne possède pas de menu public.' : selectedRestaurant ? 'Découvrez les plats, leurs prix et les informations alimentaires. Composez votre panier avec un compte client, puis réglez sur place.' : 'Parcourez les restaurants du festival, consultez leurs menus et composez votre panier avec un compte client.' }}</p>
       </div>
-      <button v-if="user?.role === 'visiteur' && !selectedRestaurant" class="logout-button" type="button" @click="signOut">Déconnexion ↗</button>
+
       <RouterLink v-if="selectedRestaurant || invalidRestaurant" class="back-link" :to="{ name: 'client-meals' }">Tous les restaurants</RouterLink>
-      <RouterLink v-else-if="user?.role === 'visiteur'" class="back-link" :to="{ name: 'home' }">Mon accueil</RouterLink>
     </header>
 
     <p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
