@@ -1,6 +1,10 @@
 import database from '../../data/db.json'
 import { eventImage } from '../utils/images.js'
 
+// Texte de présentation utilisé tant que le programme n'a pas de description propre.
+const DEFAULT_DESCRIPTION =
+  'Retrouvez cet événement au festival We Love Green. Consultez le programme et préparez votre venue.'
+
 function mapApiEvent(event) {
   return {
     id: event.id,
@@ -14,6 +18,7 @@ function mapApiEvent(event) {
     emplacementId: event.emplacement?.id ?? null,
     capacity: event.capacite ?? null,
     image: event.image ?? null,
+    description: event.description ?? DEFAULT_DESCRIPTION,
   }
 }
 
@@ -37,6 +42,7 @@ function mapLocalEvent(event) {
     emplacementId: location?.Id_Emplacement ?? null,
     capacity: event.capacite_evenement ?? null,
     image: eventImage(event.image_evenement), // data/images/evenements/<nom>.jpg, null s'il n'y est pas
+    description: event.description_evenement ?? DEFAULT_DESCRIPTION,
   }
 }
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import MainNavbar from '../components/layout/MainNavbar.vue'
 import { useBuildings } from '@/composables/useBuildings.js'
@@ -73,6 +73,17 @@ function openEvent(event) {
 function closeEvent() {
   selectedEvent.value = null
 }
+
+// « Voir dans le programme » depuis Mon programme : /programme?event=<id> ouvre directement la fiche.
+watch(
+  () => route.query.event,
+  (eventId) => {
+    if (eventId == null) return
+    const event = events.value.find((item) => String(item.id) === String(eventId))
+    if (event) selectedEvent.value = event
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -196,9 +207,7 @@ function closeEvent() {
                 <dd>{{ selectedEvent.capacity }} personnes</dd>
               </div>
             </dl>
-            <p class="modal-description">
-              Retrouvez cet événement au festival We Love Green. Consultez le programme et préparez votre venue.
-            </p>
+            <p class="modal-description">{{ selectedEvent.description }}</p>
             <div v-if="canFavorite || mapBuilding" class="modal-actions">
               <button
                 v-if="canFavorite"
