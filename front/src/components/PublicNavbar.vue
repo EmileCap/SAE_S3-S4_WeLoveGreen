@@ -86,8 +86,7 @@ function signOut() {
     </nav>
 
     <div class="account-actions">
-      <RouterLink v-if="isClient" class="login-button" to="/client/programme">Mon espace</RouterLink>
-      <RouterLink v-else class="login-button" to="/login">Se connecter</RouterLink>
+      <RouterLink v-if="!isClient" class="login-button" to="/login">Se connecter</RouterLink>
       <button
         v-if="isClient"
         class="signup-button logout-button"

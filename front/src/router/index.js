@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import ClientDashboardView from '../views/ClientDashboardView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
@@ -119,17 +118,6 @@ export const router = createRouter({
       path: '/programme',
       name: 'programme',
       component: ProgrammeView,
-    },
-    {
-      path: '/client/programme',
-      name: 'client-dashboard',
-      component: ClientDashboardView,
-      beforeEnter: () => {
-        const role = getSession()?.role
-        return role === 'visiteur' || role === 'client'
-          ? true
-          : { name: 'login', query: { redirect: 'mon-programme' } }
-      },
     },
     {
       path: '/pass',

@@ -1,57 +1,65 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import AccountNavbar from '../components/layout/AccountNavbar.vue'
-import { useStaffNavItems } from '../composables/useStaffNavItems.js'
-import { clearSession, getSession } from '../services/sessionService'
+import MainNavbar from '../components/layout/MainNavbar.vue'
+import { festivalRoleOf, getSession } from '../services/sessionService'
 
 const router = useRouter()
 const user = getSession()
 
 if (!user) router.replace({ name: 'login' })
 
-const staffNavItems = useStaffNavItems()
-const roleLabel = computed(() => {
-  if (user?.role === 'organisateur') return 'Admin'
-  if (user?.role === 'visiteur') return 'Client'
-  if (user?.role === 'prestataire') return 'Prestataire'
-  return 'Utilisateur'
-})
-const navItems = computed(() => {
-  if (user?.role === 'visiteur') {
-    return [
-      { label: 'Accueil', to: { name: 'home' } },
-      { label: 'Programme', to: { name: 'programme' } },
-      { label: 'Mon programme', to: { name: 'client-dashboard' } },
-    ]
-  }
-
-  // Prestataire et organisateur : les entrées de la navbar principale, les mêmes que sur la carte
-  if (user?.role === 'prestataire' || user?.role === 'organisateur') return staffNavItems.value
-
-  return []
-})
-const activePage = ref(navItems.value.find((item) => item.label === router.currentRoute.value.query.section)?.label ?? navItems.value.find((item) => !item.to)?.label ?? navItems.value[0]?.label ?? '')
-const pageMessage = computed(() =>
-  activePage.value === 'Commandes' ? 'Suivez vos commandes' : `${activePage.value} - ${roleLabel.value} FONCTIONNE`,
+const role = computed(() => festivalRoleOf(user))
+const roleLabel = computed(
+  () => ({ client: 'Client', prestataire: 'Prestataire', gestionnaire: 'Admin' })[role.value] ?? 'Utilisateur',
 )
+const displayName = computed(() => {
+  if (role.value === 'prestataire') return user?.prestataire?.nom || user?.login || ''
+  return user?.login || ''
+})
+const destination = computed(() => {
+  if (role.value === 'prestataire') {
+    return { route: { name: 'ma-programmation' }, label: 'Voir ma programmation' }
+  }
+  if (role.value === 'gestionnaire') {
+    return { route: { name: 'administration' }, label: 'Voir la programmation' }
+  }
+  return { route: { name: 'programme' }, label: 'Découvrir le programme' }
+})
 
-function signOut() {
-  clearSession()
-  router.push({ name: 'login' })
+const resetError = ref('')
+
+function resetSiteData() {
+  resetError.value = ''
+  const confirmed = window.confirm(
+    'Effacer toutes les données enregistrées pour ce site et vous déconnecter ? Cette action est irréversible.',
+  )
+  if (!confirmed) return
+
+  try {
+    localStorage.clear()
+    sessionStorage.clear()
+    router.go(0)
+  } catch {
+    resetError.value = 'Le stockage du navigateur est inaccessible. Impossible de réinitialiser les données.'
+  }
 }
 </script>
 
 <template>
   <main class="dashboard" :class="`dashboard-${user?.role ?? 'unknown'}`">
-    <AccountNavbar :items="navItems" :active-page="activePage" :role-label="roleLabel" @select="activePage = $event" />
+    <MainNavbar />
 
     <section class="content" aria-live="polite">
       <p class="eyebrow">ESPACE PERSONNEL · {{ roleLabel }}</p>
-      <h1>{{ pageMessage }}</h1>
-      <RouterLink v-if="user?.role === 'prestataire' && activePage !== 'Carte du festival'" class="orders-link" :to="{ name: 'carte' }">
-        Voir la carte du festival <span aria-hidden="true">↗</span>
+      <h1>Bonjour {{ displayName }}<span>.</span></h1>
+      <RouterLink class="primary-link" :to="destination.route">
+        {{ destination.label }} <span aria-hidden="true">↗</span>
       </RouterLink>
+      <button class="reset-button" type="button" @click="resetSiteData">
+        Réinitialiser les données de démonstration <span aria-hidden="true">↻</span>
+      </button>
+      <p v-if="resetError" class="reset-error" role="alert">{{ resetError }}</p>
     </section>
   </main>
 </template>
@@ -75,101 +83,6 @@ function signOut() {
   --accent: #ff6947;
 }
 
-.navbar {
-  display: flex;
-  min-height: 84px;
-  align-items: center;
-  gap: clamp(20px, 4vw, 64px);
-  border-bottom: 1px solid #333;
-}
-
-.wordmark {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-decoration: none;
-}
-
-.logo-mark {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-family: 'Marathon Shapiro', Impact, sans-serif;
-  font-size: 19px;
-}
-
-.navigation {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  align-self: stretch;
-  gap: clamp(16px, 3vw, 42px);
-}
-
-.nav-link {
-  position: relative;
-  border: 0;
-  padding: 0;
-  color: #aaa;
-  background: transparent;
-  cursor: pointer;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.nav-link:hover,
-.nav-link.active {
-  color: #fff;
-}
-
-.nav-link.active::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: var(--accent);
-  content: '';
-}
-
-.nav-link.login-link {
-  align-self: center;
-  border: 1px solid var(--accent);
-  padding: 11px 17px;
-  color: var(--accent);
-}
-
-.nav-link.login-link.active::after {
-  display: none;
-}
-
-.logout-button {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid #555;
-  padding: 11px 13px;
-  color: #fff;
-  background: transparent;
-  cursor: pointer;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.logout-button span {
-  color: var(--accent);
-}
-
 .content {
   display: grid;
   flex: 1;
@@ -187,18 +100,6 @@ function signOut() {
   letter-spacing: 0.12em;
 }
 
-.orders-link {
-  display: inline-flex;
-  gap: 18px;
-  margin-top: 28px;
-  border: 1px solid var(--accent);
-  padding: 14px 18px;
-  color: var(--accent);
-  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
-  font-size: 11px;
-  text-decoration: none;
-}
-
 .content h1 {
   max-width: 100%;
   margin: 0;
@@ -211,54 +112,67 @@ function signOut() {
   text-transform: uppercase;
 }
 
+.content h1 span {
+  color: #fff;
+}
+
+.primary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 34px;
+  border: 1px solid var(--accent);
+  padding: 14px 18px;
+  color: var(--accent);
+  background: transparent;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 11px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.primary-link:hover {
+  color: #000;
+  background: var(--accent);
+}
+
+.reset-button {
+  margin-top: 42px;
+  padding: 8px 0;
+  border: 0;
+  color: #777;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'PP Fraktion Mono', 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.reset-button:hover,
+.reset-button:focus-visible {
+  color: var(--accent);
+}
+
+.reset-button span {
+  margin-left: 5px;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.reset-error {
+  max-width: 360px;
+  margin: 6px 0 0;
+  color: #ff9aa2;
+  font-size: 12px;
+}
+
 @media (max-width: 800px) {
   .dashboard {
     padding: 0 20px;
   }
 
-  .navbar {
-    min-height: 72px;
-    flex-wrap: wrap;
-    gap: 0 24px;
-    padding: 15px 0;
-  }
-
-  .navigation {
-    order: 3;
-    flex-basis: 100%;
-    min-height: 48px;
-    overflow-x: auto;
-    gap: 24px;
-  }
-
-  .nav-link.login-link {
-    margin: 0;
-  }
-
-  .logout-button {
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 420px) {
-  .wordmark {
-    gap: 7px;
-    font-size: 10px;
-  }
-
-  .logo-mark {
-    width: 30px;
-    height: 30px;
-  }
-
-  .logout-button {
-    gap: 6px;
-    padding: 9px;
-    font-size: 10px;
-  }
-
-  .nav-link {
-    font-size: 11px;
+  .content {
+    padding: 56px 0;
   }
 }
 </style>

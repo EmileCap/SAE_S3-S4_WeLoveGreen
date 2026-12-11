@@ -55,11 +55,11 @@ function signIn() {
       return
     }
 
-    router.push({ name: 'client-dashboard' })
+    router.push(homeRouteFor(user))
     return
   }
 
-  // Organisateur : sa page Programmation ; prestataire : Ma programmation
+  // Organisateur et prestataire : leur page d'accueil personnelle
   router.push(homeRouteFor(user))
 }
 </script>
