@@ -32,7 +32,7 @@ function signOut() {
           Explorer la programmation <span aria-hidden="true">↗</span>
         </RouterLink>
         <RouterLink class="meals-link" :to="{ name: 'client-meals' }">
-          Réserver un plat et suivre ma file <span aria-hidden="true">↗</span>
+          Composer mon panier et suivre mes commandes <span aria-hidden="true">↗</span>
         </RouterLink>
         <RouterLink class="map-link" :to="{ name: 'carte' }">
           Explorer la carte du festival <span aria-hidden="true">↗</span>
