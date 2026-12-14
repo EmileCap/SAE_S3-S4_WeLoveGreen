@@ -266,4 +266,4 @@
     { "Id_vote": 3, "note_vote": 5, "commentaire_vote": "Une fresque pleine de vie.", "date_vote": "2026-07-11T12:00:00", "Id_Utilisateur": 3, "Id_oeuvre": 2 },
     { "Id_vote": 4, "note_vote": 3, "commentaire_vote": "Original mais un peu abstrait.", "date_vote": "2026-07-11T12:30:00", "Id_Utilisateur": 5, "Id_oeuvre": 3 }
   ]
-}....
+}
